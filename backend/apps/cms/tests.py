@@ -11,6 +11,7 @@ from apps.core.blog_review import (
     PAGES_5_9_IMAGE_DIRECTIVES,
     apply_blog_review_data,
 )
+from apps.core.blog_page12_review import PAGE_12_DELETE_SLUGS, PAGE_12_IMAGE_DIRECTIVES
 from apps.core.management.commands.import_site_data import blog_gallery as import_blog_gallery
 from apps.core.management.commands.import_site_data import clean_blog_content
 from apps.core.management.commands.import_site_data import DEFAULT_SOURCE
@@ -22,6 +23,14 @@ from .site_content import blog_gallery, build_site_content, image_name
 
 
 class BlogImageDataTests(SimpleTestCase):
+    def test_page12_manifest_is_complete_and_disjoint(self):
+        self.assertEqual(len(PAGE_12_DELETE_SLUGS), 43)
+        self.assertEqual(len(PAGE_12_IMAGE_DIRECTIVES), 5)
+        self.assertFalse(PAGE_12_DELETE_SLUGS & PAGE_12_IMAGE_DIRECTIVES.keys())
+        self.assertEqual(len(PAGE_12_IMAGE_DIRECTIVES['tailandia']['gallery']), 11)
+        self.assertEqual(PAGE_12_IMAGE_DIRECTIVES['tailandia']['credit'], 'Emad Khalifa')
+        self.assertIn('Wikimedia Commons', PAGE_12_IMAGE_DIRECTIVES['noruega']['credit'])
+
     def test_blog_content_cleaner_preserves_markdown_paragraphs(self):
         self.assertEqual(
             clean_blog_content('## Heading\r\n\r\nFirst   paragraph.\r\n\r\n- One\r\n- Two'),
