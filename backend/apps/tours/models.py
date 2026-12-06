@@ -46,6 +46,30 @@ class Tour(BaseModel):
         default=False,
         help_text="Mark tours that include an international flight in the advertised package.",
     )
+    departure_city = models.CharField(
+        max_length=120,
+        blank=True,
+        default='',
+        help_text="City where the international departure begins, for example São Paulo.",
+    )
+    departure_airport = models.CharField(
+        max_length=160,
+        blank=True,
+        default='',
+        help_text="Departure airport, for example Guarulhos.",
+    )
+    return_city = models.CharField(
+        max_length=120,
+        blank=True,
+        default='',
+        help_text="City where the international return flight begins, for example Cairo, Amman or Dubai.",
+    )
+    return_airport = models.CharField(
+        max_length=160,
+        blank=True,
+        default='',
+        help_text="Return airport shown beside the return date.",
+    )
     is_vip = models.BooleanField(default=False)
     highlights = models.JSONField(default=list, blank=True)
     payment_notes = models.JSONField(default=list, blank=True)

@@ -44,6 +44,10 @@ export interface TourPackage {
   exclusions: string[];
   itinerary: ItineraryDay[];
   includes_flight?: boolean;
+  departure_city?: string;
+  departure_airport?: string;
+  return_city?: string;
+  return_airport?: string;
   featured?: boolean;
   is_multi_destination?: boolean;
   is_vip?: boolean;

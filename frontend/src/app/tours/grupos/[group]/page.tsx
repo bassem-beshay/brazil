@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowLeft, CalendarClock } from 'lucide-react';
 import TourCard from '@/components/TourCard';
 import TourGroupNav from '@/components/TourGroupNav';
+import ResponsiveHeroMedia from '@/components/ResponsiveHeroMedia';
 import { useSiteContent } from '@/context/SiteContentContext';
 import { filterToursByGroup, getTourGroup } from '@/lib/tourGroups';
 
@@ -28,7 +29,7 @@ export default function TourGroupPage({ params }: { params: Promise<{ group: str
   return (
     <div className="bg-[#F8F9FA] min-h-screen pb-24">
       <section className="relative min-h-[340px] bg-[#082F5B] flex items-end overflow-hidden">
-        <div className="absolute inset-0 bg-cover bg-center opacity-35" style={{ backgroundImage: `url('${heroImage}')` }} />
+        <ResponsiveHeroMedia src={heroImage} backdropClassName="opacity-25" imageClassName="opacity-40" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#061D36] via-[#082F5B]/75 to-black/35" />
         <div className="relative z-10 max-w-7xl mx-auto px-6 py-14 w-full text-white">
           <Link href="/tours" className="inline-flex items-center gap-2 text-xs font-bold text-[#F59E0B] hover:underline mb-5">

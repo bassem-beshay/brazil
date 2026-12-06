@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useSiteContent } from '@/context/SiteContentContext';
+import ResponsiveHeroMedia from '@/components/ResponsiveHeroMedia';
 
 const trustItems = [
   { icon: Award, text: 'Membro da ABAV 0177- CE — Associação Brasileira de Agências de Viagens' },
@@ -61,10 +62,7 @@ export default function HomePage() {
   return (
     <div className="w-full relative bg-[#F8F9FA] pb-20">
       <section className="relative w-full min-h-[84vh] flex items-center justify-center bg-[#082F5B] overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-45 bg-cover bg-center transition-transform duration-1000 scale-105"
-          style={{ backgroundImage: `url('${heroImage}')` }}
-        />
+        <ResponsiveHeroMedia src={heroImage} backdropClassName="opacity-30" imageClassName="opacity-45" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#061D36] via-[#082F5B]/65 to-black/60" />
 
         <div className="relative max-w-6xl mx-auto px-6 text-center z-10 pt-4">

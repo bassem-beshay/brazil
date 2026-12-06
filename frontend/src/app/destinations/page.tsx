@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Search, MapPin, Compass, ArrowRight, Sparkles, Filter } from 'lucide-react';
 import type { Destination } from '@/lib/mockData';
 import { useSiteContent } from '@/context/SiteContentContext';
+import ResponsiveHeroMedia from '@/components/ResponsiveHeroMedia';
 
 export default function DestinationsPage() {
   const { MOCK_DESTINATIONS } = useSiteContent();
@@ -25,10 +26,7 @@ export default function DestinationsPage() {
     <div className="bg-[#F8F9FA] min-h-screen pb-24">
       {/* Hero Header */}
       <section className="relative h-80 bg-[#1A252C] flex items-center justify-center overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-40 bg-cover bg-center"
-          style={{ backgroundImage: `url('/site-assets/cc25b2eb94a7e175.png')` }}
-        />
+        <ResponsiveHeroMedia src="/site-assets/cc25b2eb94a7e175.png" backdropClassName="opacity-25" imageClassName="opacity-45" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#1A252C] via-black/40 to-black/60" />
 
         <div className="relative z-10 max-w-4xl mx-auto px-6 text-center text-white">

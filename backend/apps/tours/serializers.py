@@ -75,7 +75,8 @@ class TourSerializer(serializers.ModelSerializer):
             'id', 'category', 'category_name', 'city', 'city_detail', 'name', 'slug', 
             'description', 'duration_days', 'duration_hours', 'difficulty', 
             'max_group_size', 'inclusions', 'exclusions', 'itinerary', 
-            'base_price', 'includes_flight', 'is_multi_destination', 'is_vip',
+            'base_price', 'includes_flight', 'departure_city', 'departure_airport',
+            'return_city', 'return_airport', 'is_multi_destination', 'is_vip',
             'highlights', 'payment_notes', 'conditions', 'map_embed_url',
             'featured', 'is_active', 'images', 'packages', 'land_prices', 'airfares',
             'average_rating', 'reviews', 'seo_title', 'seo_description'

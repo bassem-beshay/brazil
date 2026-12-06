@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { RelatedTile, SitePage } from '@/lib/sitePages';
+import ResponsiveHeroMedia from '@/components/ResponsiveHeroMedia';
 
 function cleanContent(content: string) {
   return content
@@ -57,11 +58,7 @@ export default function SitePageView({
           <div className="relative">
             {heroImage ? (
               <div className="relative rounded-[2rem] overflow-hidden shadow-premium border border-gray-100 min-h-[320px]">
-                <img
-                  src={heroImage}
-                  alt={heroAlt}
-                  className="absolute inset-0 w-full h-full object-cover"
-                />
+                <ResponsiveHeroMedia src={heroImage} alt={heroAlt} backdropClassName="opacity-45" imageClassName="opacity-95" />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#102018]/70 via-[#102018]/20 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 p-6 text-white">
                   <p className="text-xs uppercase tracking-[0.25em] text-[#F59E0B] font-bold">

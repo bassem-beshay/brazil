@@ -5,10 +5,11 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   ArrowLeft, Calendar, Check, CircleDollarSign, Clock3, CreditCard, Heart,
-  MapPin, MessageCircle, Navigation, Plane, Sparkles, Star, X,
+  MapPin, MessageCircle, Navigation, Plane, PlaneLanding, PlaneTakeoff, Sparkles, Star, X,
 } from 'lucide-react';
 import type { TourPackage } from '@/lib/mockData';
 import { useSiteContent } from '@/context/SiteContentContext';
+import ResponsiveHeroMedia from '@/components/ResponsiveHeroMedia';
 
 const sectionLinks = [
   ['visao-geral', 'Visão Geral'],
@@ -35,6 +36,11 @@ function formatDate(value: string) {
   return new Intl.DateTimeFormat('pt-BR', {
     day: '2-digit', month: 'long', year: 'numeric', timeZone: 'UTC',
   }).format(new Date(`${value}T00:00:00Z`));
+}
+
+function formatTravelPoint(city?: string, airport?: string) {
+  if (city && airport) return `${city} (${airport})`;
+  return city || airport || 'local a confirmar';
 }
 
 export default function TourDetailPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -67,6 +73,13 @@ export default function TourDetailPage({ params }: { params: Promise<{ slug: str
     ? tour.highlights
     : (tour.itinerary || []).slice(0, 5).map((day) => day.title);
   const departures = [...(tour.packages || [])].sort((left, right) => left.start_date.localeCompare(right.start_date));
+  const today = new Date().toISOString().slice(0, 10);
+  const nextDeparture = departures.find((pkg) => pkg.status === 'active' && pkg.end_date >= today)
+    || departures.find((pkg) => pkg.status === 'active')
+    || departures[0];
+  const hasFlightRoute = Boolean(
+    tour.departure_city || tour.departure_airport || tour.return_city || tour.return_airport,
+  );
   const conditions = tour.conditions?.length ? tour.conditions : [
     'Valores, disponibilidade e serviços estão sujeitos à confirmação no momento da reserva.',
     'A ordem das visitas pode ser ajustada por razões técnicas ou operacionais, preservando os serviços incluídos.',
@@ -76,7 +89,7 @@ export default function TourDetailPage({ params }: { params: Promise<{ slug: str
   return (
     <div className="bg-[#F8F9FA] min-h-screen pb-24">
       <section className="relative h-[58vh] min-h-[430px] bg-[#1A252C] flex items-end overflow-hidden">
-        <div className="absolute inset-0 opacity-65 bg-cover bg-center" style={{ backgroundImage: `url('${tour.primary_image}')` }} />
+        <ResponsiveHeroMedia src={tour.primary_image} alt={tour.name} backdropClassName="opacity-45" imageClassName="opacity-80" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#071B30] via-black/35 to-black/10" />
 
         <div className="relative z-10 max-w-7xl mx-auto px-6 pb-12 w-full text-white">
@@ -115,6 +128,24 @@ export default function TourDetailPage({ params }: { params: Promise<{ slug: str
           <section id="visao-geral" className="scroll-mt-40 bg-white rounded-3xl p-8 sm:p-10 shadow-premium border border-gray-100">
             <span className="text-[#F59E0B] font-bold text-[11px] uppercase tracking-widest">Conheça a experiência</span>
             <h2 className="text-2xl font-bold text-[#263238] mt-2 mb-4">Visão Geral do Pacote</h2>
+            {tour.includes_flight && hasFlightRoute && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6" aria-label="Datas e aeroportos da viagem">
+                <div className="rounded-2xl border border-blue-100 bg-blue-50 p-4">
+                  <div className="flex items-center gap-2 text-[#0B4EA2]">
+                    <PlaneTakeoff className="h-5 w-5 shrink-0" />
+                    <span className="text-[11px] font-bold uppercase tracking-wide">Data da saída de {formatTravelPoint(tour.departure_city, tour.departure_airport)}</span>
+                  </div>
+                  <strong className="mt-2 block text-base text-[#263238]">{nextDeparture ? formatDate(nextDeparture.start_date) : 'A confirmar'}</strong>
+                </div>
+                <div className="rounded-2xl border border-amber-100 bg-amber-50 p-4">
+                  <div className="flex items-center gap-2 text-[#B45309]">
+                    <PlaneLanding className="h-5 w-5 shrink-0" />
+                    <span className="text-[11px] font-bold uppercase tracking-wide">Data de retorno de {formatTravelPoint(tour.return_city, tour.return_airport)}</span>
+                  </div>
+                  <strong className="mt-2 block text-base text-[#263238]">{nextDeparture ? formatDate(nextDeparture.end_date) : 'A confirmar'}</strong>
+                </div>
+              </div>
+            )}
             <p className="text-sm text-[#546E7A] leading-relaxed">{tour.description}</p>
           </section>
 
@@ -241,12 +272,16 @@ export default function TourDetailPage({ params }: { params: Promise<{ slug: str
               <div className="grid gap-4 mt-6">
                 {departures.map((pkg) => (
                   <article key={pkg.id} className="border border-gray-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div><h3 className="font-bold text-sm text-[#263238]">{pkg.title}</h3><p className="text-xs text-[#546E7A] mt-1">{formatDate(pkg.start_date)} até {formatDate(pkg.end_date)} &bull; {pkg.available_spots} vagas</p></div>
+                    <div>
+                      <h3 className="font-bold text-sm text-[#263238]">{pkg.title}</h3>
+                      <p className="text-xs text-[#546E7A] mt-1">{formatDate(pkg.start_date)} até {formatDate(pkg.end_date)} &bull; {pkg.available_spots} vagas</p>
+                      {hasFlightRoute && <p className="text-[11px] text-gray-500 mt-2">Saída: {formatTravelPoint(tour.departure_city, tour.departure_airport)} &bull; Retorno: {formatTravelPoint(tour.return_city, tour.return_airport)}</p>}
+                    </div>
                     <div className="sm:text-right"><strong className="block text-[#0B4EA2]">{formatUsd(pkg.price_per_person)}</strong><button onClick={() => selectPackage(pkg)} className="bg-[#0B4EA2] text-white text-xs font-bold px-5 py-2.5 rounded-xl mt-2">Reservar esta data</button></div>
                   </article>
                 ))}
               </div>
-            ) : <div className="bg-gray-50 rounded-2xl p-5 mt-6 text-sm text-[#546E7A]">Saídas sob demanda durante todo o ano. Consulte nossa equipe para definir a melhor data.</div>}
+            ) : <div className="bg-gray-50 rounded-2xl p-5 mt-6 text-sm text-[#546E7A]">As datas de saída e retorno serão publicadas assim que forem confirmadas. Consulte nossa equipe para definir a melhor data.</div>}
           </section>
 
           <section id="condicoes" className="scroll-mt-40 bg-white rounded-3xl p-8 sm:p-10 shadow-premium border border-gray-100">
@@ -280,6 +315,7 @@ export default function TourDetailPage({ params }: { params: Promise<{ slug: str
               <p className="flex items-center gap-2"><Calendar className="w-4 h-4 text-[#0B4EA2]" /> {tour.duration_days} dias de viagem</p>
               <p className="flex items-center gap-2"><Navigation className="w-4 h-4 text-[#0B4EA2]" /> {tour.city_name}, {tour.country}</p>
               {tour.includes_flight && <p className="flex items-center gap-2"><Plane className="w-4 h-4 text-[#0B4EA2]" /> Passagem internacional incluída</p>}
+              {nextDeparture && <p className="flex items-center gap-2"><Calendar className="w-4 h-4 text-[#0B4EA2]" /> Próxima saída: {formatDate(nextDeparture.start_date)}</p>}
             </div>
             <div className="border-t border-gray-100 pt-5 space-y-3">
               <Link href="/contact#orcamento" className="w-full bg-[#0B4EA2] hover:bg-[#073B7A] text-white text-xs font-bold py-3.5 rounded-xl block text-center shadow transition-all">Personalizar Meu Roteiro</Link>

@@ -8,6 +8,7 @@ import {
   ArrowRight, Sparkles, MessageCircle, Star, Compass
 } from 'lucide-react';
 import { useSiteContent } from '@/context/SiteContentContext';
+import ResponsiveHeroMedia from '@/components/ResponsiveHeroMedia';
 
 export default function SingleDestinationPage({ params }: { params: Promise<{ slug: string }> }) {
   const { MOCK_DESTINATIONS, MOCK_TOURS } = useSiteContent();
@@ -38,10 +39,7 @@ export default function SingleDestinationPage({ params }: { params: Promise<{ sl
     <div className="bg-[#F8F9FA] min-h-screen pb-24">
       {/* 1. Hero Section */}
       <section className="relative h-[54vh] min-h-[380px] bg-[#1A252C] flex items-end overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-55 bg-cover bg-center"
-          style={{ backgroundImage: `url('${heroImage}')` }}
-        />
+        <ResponsiveHeroMedia src={heroImage} alt={destination.name} backdropClassName="opacity-35" imageClassName="opacity-65" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#1A252C] via-black/40 to-transparent" />
 
         <div className="relative z-10 max-w-7xl mx-auto px-6 pb-12 w-full text-white">

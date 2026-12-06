@@ -22,6 +22,10 @@ class TourGroupAndPricingTests(TestCase):
             description='Pacote com aéreo internacional.',
             base_price='2500.00',
             includes_flight=True,
+            departure_city='São Paulo',
+            departure_airport='Guarulhos',
+            return_city='Cairo',
+            return_airport='Aeroporto Internacional do Cairo',
             is_vip=True,
             highlights=['Cruzeiro no Nilo'],
             payment_notes=['Pagamento por link em USD.'],
@@ -64,6 +68,8 @@ class TourGroupAndPricingTests(TestCase):
 
         self.assertTrue(tour['includes_flight'])
         self.assertTrue(tour['is_vip'])
+        self.assertEqual(tour['departure_airport'], 'Guarulhos')
+        self.assertEqual(tour['return_city'], 'Cairo')
         self.assertEqual(tour['packages'][0]['title'], 'Saída anterior')
         self.assertEqual(tour['land_prices'][0]['discount_total_usd'], '2485.00')
         self.assertEqual(tour['airfares'][0]['airline_logo'], '/tour-assets/qatar.png')
@@ -73,5 +79,7 @@ class TourGroupAndPricingTests(TestCase):
 
         self.assertTrue(data['includes_flight'])
         self.assertTrue(data['is_vip'])
+        self.assertEqual(data['departure_city'], 'São Paulo')
+        self.assertEqual(data['return_airport'], 'Aeroporto Internacional do Cairo')
         self.assertEqual(len(data['land_prices']), 1)
         self.assertEqual(len(data['airfares']), 1)

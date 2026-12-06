@@ -7,6 +7,7 @@ import { api } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import { Calendar, Heart, Bell, User as UserIcon, Loader2, Sparkles, FileText, Compass } from 'lucide-react';
 import { useSiteContent } from '@/context/SiteContentContext';
+import ResponsiveHeroMedia from '@/components/ResponsiveHeroMedia';
 
 export default function DashboardPage() {
   const { MOCK_TOURS } = useSiteContent();
@@ -47,7 +48,7 @@ export default function DashboardPage() {
     <div className="max-w-7xl mx-auto px-6 py-12">
       {/* Welcome Banner */}
       <div className="bg-[#1A252C] rounded-3xl p-8 sm:p-10 text-white mb-12 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 shadow-premium relative overflow-hidden">
-        <div className="absolute inset-0 opacity-20 bg-[url('/site-assets/2be8e30a696cf708.png')] bg-cover" />
+        <ResponsiveHeroMedia src="/site-assets/2be8e30a696cf708.png" backdropClassName="opacity-15" imageClassName="opacity-20" />
         <div className="relative z-10">
           <div className="flex items-center gap-2 text-[#F59E0B] text-xs font-bold uppercase tracking-wider mb-2">
             <Sparkles className="w-4 h-4" /> Portal do Viajante

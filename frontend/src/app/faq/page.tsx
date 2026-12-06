@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import type { FAQItem } from '@/lib/mockData';
 import { useSiteContent } from '@/context/SiteContentContext';
+import ResponsiveHeroMedia from '@/components/ResponsiveHeroMedia';
 
 export default function FAQPage() {
   const { MOCK_FAQS } = useSiteContent();
@@ -40,10 +41,7 @@ export default function FAQPage() {
     <div className="bg-[#F8F9FA] min-h-screen pb-24">
       {/* 1. Hero Header */}
       <section className="relative h-72 bg-[#1A252C] flex items-center justify-center overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-35 bg-cover bg-center"
-          style={{ backgroundImage: `url('/site-assets/bfd87f9300b1c53f.png')` }}
-        />
+        <ResponsiveHeroMedia src="/site-assets/bfd87f9300b1c53f.png" backdropClassName="opacity-25" imageClassName="opacity-40" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#1A252C] via-black/40 to-black/60" />
 
         <div className="relative z-10 max-w-4xl mx-auto px-6 text-center text-white">

@@ -14,6 +14,7 @@ import {
   Tag,
 } from 'lucide-react';
 import type { BlogGalleryImage, BlogPost, TourPackage } from '@/lib/mockData';
+import ResponsiveHeroMedia from '@/components/ResponsiveHeroMedia';
 
 type BlogPostViewProps = {
   post: BlogPost;
@@ -113,13 +114,11 @@ export default function BlogPostView({ post, relatedTour }: BlogPostViewProps) {
   return (
     <div className="min-h-screen bg-[#F8F9FA] pb-24">
       <section className="relative flex h-[48vh] min-h-[340px] items-end overflow-hidden bg-[#1A252C]">
-        <Image
+        <ResponsiveHeroMedia
           src={post.cover_image}
           alt={post.cover_image_alt || post.title}
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover opacity-45"
+          backdropClassName="opacity-30"
+          imageClassName="opacity-50"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#1A252C] via-black/50 to-transparent" />
 

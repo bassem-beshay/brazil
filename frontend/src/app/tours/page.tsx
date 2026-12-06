@@ -7,6 +7,7 @@ import type { TourPackage } from '@/lib/mockData';
 import { useSiteContent } from '@/context/SiteContentContext';
 import TourCard from '@/components/TourCard';
 import TourGroupNav from '@/components/TourGroupNav';
+import ResponsiveHeroMedia from '@/components/ResponsiveHeroMedia';
 import { sortToursChronologically } from '@/lib/tourGroups';
 
 function TourCatalogContent() {
@@ -49,9 +50,10 @@ function TourCatalogContent() {
     <div className="bg-[#F8F9FA] min-h-screen pb-24">
       {/* Header Banner */}
       <section className="relative h-72 bg-[#082F5B] flex items-center justify-center overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-35 bg-cover bg-center"
-          style={{ backgroundImage: `url('${MOCK_TOURS[0]?.primary_image || '/site-assets/2eee2d63670661aa.jpg'}')` }}
+        <ResponsiveHeroMedia
+          src={MOCK_TOURS[0]?.primary_image || '/site-assets/2eee2d63670661aa.jpg'}
+          backdropClassName="opacity-25"
+          imageClassName="opacity-40"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#061D36] via-[#082F5B]/60 to-black/60" />
 

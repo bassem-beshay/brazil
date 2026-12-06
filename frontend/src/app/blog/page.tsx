@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Clock, Search } from 'lucide-react';
 
 import { getBlogOverview, getBlogPage } from '@/lib/blogApi';
 import { publicSiteUrl } from '@/lib/seo';
+import ResponsiveHeroMedia from '@/components/ResponsiveHeroMedia';
 
 const POSTS_PER_PAGE = 12;
 
@@ -56,14 +57,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
   return (
     <div className="min-h-screen bg-[#F8F9FA] pb-24">
       <section className="relative flex h-72 items-center justify-center overflow-hidden bg-[#082F5B]">
-        <Image
-          src={featuredPost.cover_image}
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover opacity-35"
-        />
+        <ResponsiveHeroMedia src={featuredPost.cover_image} backdropClassName="opacity-25" imageClassName="opacity-40" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#061D36] via-[#082F5B]/70 to-black/60" />
         <div className="relative z-10 mx-auto max-w-4xl px-6 text-center text-white">
           <span className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#F59E0B]">Blog Girassol</span>

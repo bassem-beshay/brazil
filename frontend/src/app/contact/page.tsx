@@ -6,6 +6,7 @@ import {
   Send, CheckCircle2, ShieldCheck, Sparkles, HelpCircle
 } from 'lucide-react';
 import { useSiteContent } from '@/context/SiteContentContext';
+import ResponsiveHeroMedia from '@/components/ResponsiveHeroMedia';
 
 export default function ContactPage() {
   const { MOCK_OFFICES } = useSiteContent();
@@ -37,10 +38,7 @@ export default function ContactPage() {
     <div className="bg-[#F8F9FA] min-h-screen pb-24">
       {/* 1. Hero Header */}
       <section className="relative h-72 bg-[#1A252C] flex items-center justify-center overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-35 bg-cover bg-center"
-          style={{ backgroundImage: `url('/site-assets/7d6b87f2d9b6c89f.png')` }}
-        />
+        <ResponsiveHeroMedia src="/site-assets/7d6b87f2d9b6c89f.png" backdropClassName="opacity-25" imageClassName="opacity-40" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#1A252C] via-black/40 to-black/60" />
 
         <div className="relative z-10 max-w-4xl mx-auto px-6 text-center text-white">
