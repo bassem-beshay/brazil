@@ -1,42 +1,56 @@
 "use client";
 
-import React, { useState, useEffect, use } from 'react';
+import React, { useEffect, use, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  Calendar, Compass, ShieldCheck, Heart, Star,
-  Check, X, ArrowLeft, MessageCircle, Sparkles, MapPin, Users
+  ArrowLeft, Calendar, Check, CircleDollarSign, Clock3, CreditCard, Heart,
+  MapPin, MessageCircle, Navigation, Plane, Sparkles, Star, X,
 } from 'lucide-react';
 import type { TourPackage } from '@/lib/mockData';
 import { useSiteContent } from '@/context/SiteContentContext';
+
+const sectionLinks = [
+  ['visao-geral', 'Visão Geral'],
+  ['destaques', 'Destaques'],
+  ['roteiro', 'Roteiro'],
+  ['inclui', 'Inclui'],
+  ['valores', 'Valores'],
+  ['partidas', 'Partidas'],
+  ['condicoes', 'Condições'],
+  ['mapa', 'Mapa'],
+] as const;
+
+function formatUsd(value: string | null | undefined) {
+  if (!value) return 'Consulte-nos';
+  return `USD ${Number(value).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+function formatBrl(value: string | null | undefined) {
+  if (!value) return null;
+  return `R$ ${Number(value).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+function formatDate(value: string) {
+  return new Intl.DateTimeFormat('pt-BR', {
+    day: '2-digit', month: 'long', year: 'numeric', timeZone: 'UTC',
+  }).format(new Date(`${value}T00:00:00Z`));
+}
 
 export default function TourDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { MOCK_TOURS } = useSiteContent();
   const resolvedParams = use(params);
   const router = useRouter();
-
-  const findTour = (slug: string) => MOCK_TOURS.find(t => t.slug === slug) || MOCK_TOURS[0];
+  const findTour = (slug: string) => MOCK_TOURS.find((item) => item.slug === slug) || MOCK_TOURS[0];
   const [tour, setTour] = useState<TourPackage>(findTour(resolvedParams.slug));
   const [wishlisted, setWishlisted] = useState(false);
-  const heroImageBySlug: Record<string, string> = {
-    'viagem-egito-milenar-10-dias-aereo-com-terrestre': '/site-assets/cc25b2eb94a7e175.png',
-    'caminho-de-moises-ii-com-sharm-el-sheikh-11-dias': '/site-assets/be66a3791d60c940.png',
-    'esplendor-das-tres-capitais-milenares': '/site-assets/48afe4e7527c2896.png',
-    'esplendor-do-egito-com-aereo-em-6-de-junho-2025': '/site-assets/026241b0b38575ff.jpg',
-    'viagem-ao-egito-no-carnaval-em-1-de-marco-2025': '/site-assets/2eee2d63670661aa.jpg',
-    'fascino-do-egito-milenar-em-18-de-setembro-2025': '/site-assets/761e921bfc20f100.png',
-  };
-  const heroImage = heroImageBySlug[tour.slug] || tour.primary_image;
+  const [showMap, setShowMap] = useState(false);
 
   useEffect(() => {
     setTour(findTour(resolvedParams.slug));
   }, [resolvedParams.slug, MOCK_TOURS]);
 
-  const handleWishlist = () => {
-    setWishlisted(!wishlisted);
-  };
-
-  const selectPackage = (pkg: any) => {
+  const selectPackage = (pkg: NonNullable<TourPackage['packages']>[number]) => {
     localStorage.setItem('checkout_package', JSON.stringify({
       tour_id: tour.id,
       tour_name: tour.name,
@@ -44,199 +58,235 @@ export default function TourDetailPage({ params }: { params: Promise<{ slug: str
       package_title: pkg.title,
       start_date: pkg.start_date,
       end_date: pkg.end_date,
-      price: pkg.price_per_person
+      price: pkg.price_per_person,
     }));
-
     router.push('/booking/checkout');
   };
 
+  const highlights = tour.highlights?.length
+    ? tour.highlights
+    : (tour.itinerary || []).slice(0, 5).map((day) => day.title);
+  const departures = [...(tour.packages || [])].sort((left, right) => left.start_date.localeCompare(right.start_date));
+  const conditions = tour.conditions?.length ? tour.conditions : [
+    'Valores, disponibilidade e serviços estão sujeitos à confirmação no momento da reserva.',
+    'A ordem das visitas pode ser ajustada por razões técnicas ou operacionais, preservando os serviços incluídos.',
+  ];
+  const mapSource = tour.map_embed_url || `https://www.google.com/maps?q=${encodeURIComponent(`${tour.city_name}, ${tour.country}`)}&output=embed`;
+
   return (
     <div className="bg-[#F8F9FA] min-h-screen pb-24">
-      {/* 1. Luxury Cover Header */}
-      <section className="relative h-[54vh] min-h-[380px] bg-[#1A252C] flex items-end overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-55 bg-cover bg-center"
-          style={{ backgroundImage: `url('${heroImage}')` }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#1A252C] via-black/40 to-transparent" />
+      <section className="relative h-[58vh] min-h-[430px] bg-[#1A252C] flex items-end overflow-hidden">
+        <div className="absolute inset-0 opacity-65 bg-cover bg-center" style={{ backgroundImage: `url('${tour.primary_image}')` }} />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#071B30] via-black/35 to-black/10" />
 
         <div className="relative z-10 max-w-7xl mx-auto px-6 pb-12 w-full text-white">
-          <Link
-            href="/tours"
-            className="inline-flex items-center gap-1.5 text-xs text-[#F59E0B] hover:underline font-bold mb-4"
-          >
+          <Link href="/tours" className="inline-flex items-center gap-1.5 text-xs text-[#F59E0B] hover:underline font-bold mb-4">
             <ArrowLeft className="w-3.5 h-3.5" /> Voltar ao Catálogo de Pacotes
           </Link>
-
           <div className="flex justify-between items-end flex-wrap gap-4">
-            <div>
-              <div className="flex items-center gap-2 mb-2">
-                <span className="bg-[#0B4EA2] text-white text-xs font-bold px-3 py-0.5 rounded-full uppercase">
-                  {tour.category}
-                </span>
-                <span className="text-[#F59E0B] text-xs font-bold flex items-center gap-1">
-                  <Star className="w-3.5 h-3.5 fill-current" /> {tour.average_rating} ({tour.reviews_count} avaliações)
-                </span>
+            <div className="max-w-4xl">
+              <div className="flex flex-wrap items-center gap-2 mb-3">
+                <span className="bg-[#0B4EA2] text-white text-xs font-bold px-3 py-1 rounded-full uppercase">{tour.category}</span>
+                {tour.includes_flight && <span className="bg-white/95 text-[#0B4EA2] text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1"><Plane className="w-3.5 h-3.5" /> Aéreo incluído</span>}
+                <span className="text-[#F59E0B] text-xs font-bold flex items-center gap-1"><Star className="w-3.5 h-3.5 fill-current" /> {tour.average_rating} ({tour.reviews_count} avaliações)</span>
               </div>
-              <h1 className="text-3xl sm:text-5xl font-bold tracking-tight mb-2 font-display">
-                {tour.name}
-              </h1>
-              <p className="text-gray-200 text-xs sm:text-sm font-light">
-                {tour.city_name} &bull; Duração: <strong>{tour.duration_days} Dias</strong> &bull; Nível: <strong>{tour.difficulty}</strong>
-              </p>
+              <h1 className="text-3xl sm:text-5xl font-bold tracking-tight mb-3 font-display">{tour.name}</h1>
+              <p className="text-gray-100 text-xs sm:text-sm font-light">{tour.city_name} &bull; <strong>{tour.duration_days} Dias</strong> &bull; Nível: <strong>{tour.difficulty}</strong></p>
             </div>
-
-            <button
-              onClick={handleWishlist}
-              className={`p-3.5 rounded-full glass-effect shadow-md flex items-center justify-center cursor-pointer transition-all ${
-                wishlisted ? 'text-[#EC407A]' : 'text-white hover:text-[#F59E0B]'
-              }`}
-              title="Salvar nos Favoritos"
-            >
-              <Heart className="w-6 h-6" fill={wishlisted ? "currentColor" : "none"} />
+            <button onClick={() => setWishlisted(!wishlisted)} className={`p-3.5 rounded-full bg-white/15 backdrop-blur-md shadow-md transition-all ${wishlisted ? 'text-[#EC407A]' : 'text-white hover:text-[#F59E0B]'}`} title="Salvar nos Favoritos">
+              <Heart className="w-6 h-6" fill={wishlisted ? 'currentColor' : 'none'} />
             </button>
           </div>
         </div>
       </section>
 
-      {/* 2. Main Itinerary & Booking Details */}
+      <nav aria-label="Seções do pacote" className="sticky top-20 z-40 bg-white/95 backdrop-blur-xl border-b border-gray-100 shadow-sm">
+        <div className="max-w-7xl mx-auto px-4 overflow-x-auto">
+          <div className="flex min-w-max">
+            {sectionLinks.map(([id, label]) => (
+              <a key={id} href={`#${id}`} className="px-4 py-4 text-xs font-bold text-[#546E7A] hover:text-[#0B4EA2] hover:bg-blue-50 transition-colors">{label}</a>
+            ))}
+          </div>
+        </div>
+      </nav>
+
       <div className="max-w-7xl mx-auto px-6 mt-12 grid grid-cols-1 lg:grid-cols-3 gap-12">
-        {/* Left Itinerary Column (Col-2) */}
-        <div className="lg:col-span-2 space-y-12">
-          {/* Overview */}
-          <section className="bg-white rounded-3xl p-8 sm:p-10 shadow-premium border border-gray-100">
-            <h2 className="text-2xl font-bold text-[#263238] mb-4">Visão Geral do Pacote</h2>
-            <p className="text-sm text-[#546E7A] leading-relaxed font-light">{tour.description}</p>
+        <div className="lg:col-span-2 space-y-10">
+          <section id="visao-geral" className="scroll-mt-40 bg-white rounded-3xl p-8 sm:p-10 shadow-premium border border-gray-100">
+            <span className="text-[#F59E0B] font-bold text-[11px] uppercase tracking-widest">Conheça a experiência</span>
+            <h2 className="text-2xl font-bold text-[#263238] mt-2 mb-4">Visão Geral do Pacote</h2>
+            <p className="text-sm text-[#546E7A] leading-relaxed">{tour.description}</p>
           </section>
 
-          {/* Day by Day Itinerary */}
-          {tour.itinerary && tour.itinerary.length > 0 && (
-            <section className="bg-white rounded-3xl p-8 sm:p-10 shadow-premium border border-gray-100">
-              <h2 className="text-2xl font-bold text-[#263238] mb-8 flex items-center gap-2">
-                <Calendar className="w-6 h-6 text-[#0B4EA2]" />
-                Roteiro Detalhado Dia a Dia
-              </h2>
+          <section id="destaques" className="scroll-mt-40 bg-[#082F5B] text-white rounded-3xl p-8 sm:p-10 shadow-premium">
+            <h2 className="text-2xl font-bold mb-7 flex items-center gap-2"><Sparkles className="w-6 h-6 text-[#F59E0B]" /> Destaques da Viagem</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {highlights.map((item, index) => (
+                <div key={`${item}-${index}`} className="rounded-2xl bg-white/10 border border-white/10 p-4 flex gap-3 items-start">
+                  <span className="w-7 h-7 rounded-full bg-[#F59E0B] text-[#263238] text-xs font-bold flex items-center justify-center shrink-0">{index + 1}</span>
+                  <p className="text-sm leading-relaxed text-blue-50">{item}</p>
+                </div>
+              ))}
+            </div>
+          </section>
 
+          {tour.itinerary?.length > 0 && (
+            <section id="roteiro" className="scroll-mt-40 bg-white rounded-3xl p-8 sm:p-10 shadow-premium border border-gray-100">
+              <h2 className="text-2xl font-bold text-[#263238] mb-8 flex items-center gap-2"><Calendar className="w-6 h-6 text-[#0B4EA2]" /> Roteiro Detalhado Dia a Dia</h2>
               <div className="relative border-l-2 border-[#0B4EA2]/20 ml-4 pl-8 space-y-10">
                 {tour.itinerary.map((day) => (
                   <div key={day.day} className="relative">
-                    {/* Circle badge */}
-                    <div className="absolute -left-12 top-0.5 w-8 h-8 rounded-full bg-[#0B4EA2] text-white flex items-center justify-center font-bold text-xs shadow">
-                      {day.day}
-                    </div>
-
-                    <h3 className="font-bold text-base sm:text-lg text-[#263238] mb-2">
-                      Dia {day.day}: {day.title}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-[#546E7A] leading-relaxed font-light mb-3">
-                      {day.description}
-                    </p>
-                    {day.meals && (
-                      <span className="text-[11px] font-semibold text-[#0B4EA2] bg-[#0B4EA2]/10 px-3 py-1 rounded-lg inline-block">
-                        🍽️ Refeições: {day.meals}
-                      </span>
-                    )}
+                    <div className="absolute -left-12 top-0.5 w-8 h-8 rounded-full bg-[#0B4EA2] text-white flex items-center justify-center font-bold text-xs shadow">{day.day}</div>
+                    <h3 className="font-bold text-base sm:text-lg text-[#263238] mb-2">Dia {day.day}: {day.title}</h3>
+                    <p className="text-xs sm:text-sm text-[#546E7A] leading-relaxed mb-3">{day.description}</p>
+                    {day.meals && <span className="text-[11px] font-semibold text-[#0B4EA2] bg-[#0B4EA2]/10 px-3 py-1 rounded-lg inline-block">Refeições: {day.meals}</span>}
                   </div>
                 ))}
               </div>
             </section>
           )}
 
-          {/* Inclusions & Exclusions */}
-          <section className="bg-white rounded-3xl p-8 sm:p-10 shadow-premium border border-gray-100 grid grid-cols-1 md:grid-cols-2 gap-8">
+          <section id="inclui" className="scroll-mt-40 bg-white rounded-3xl p-8 sm:p-10 shadow-premium border border-gray-100 grid grid-cols-1 md:grid-cols-2 gap-8">
             <div>
-              <h3 className="font-bold text-base text-[#263238] mb-4 flex items-center gap-2">
-                <Check className="w-5 h-5 text-[#0B4EA2]" /> O Que Está Incluso
-              </h3>
+              <h2 className="font-bold text-lg text-[#263238] mb-5 flex items-center gap-2"><Check className="w-5 h-5 text-emerald-600" /> O Que Está Incluso</h2>
               <ul className="space-y-3">
-                {tour.inclusions.map((item, idx) => (
-                  <li key={idx} className="text-xs text-[#546E7A] flex gap-2.5 items-start">
-                    <Check className="w-4 h-4 text-[#0B4EA2] shrink-0 mt-0.5" />
-                    <span>{item}</span>
-                  </li>
-                ))}
+                {tour.inclusions.map((item, index) => <li key={index} className="text-xs text-[#546E7A] flex gap-2.5 items-start"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /><span>{item}</span></li>)}
               </ul>
             </div>
-
             <div>
-              <h3 className="font-bold text-base text-[#263238] mb-4 flex items-center gap-2">
-                <X className="w-5 h-5 text-red-500" /> O Que Não Está Incluso
-              </h3>
+              <h2 className="font-bold text-lg text-[#263238] mb-5 flex items-center gap-2"><X className="w-5 h-5 text-red-500" /> O Que Não Está Incluso</h2>
               <ul className="space-y-3">
-                {tour.exclusions.map((item, idx) => (
-                  <li key={idx} className="text-xs text-[#546E7A] flex gap-2.5 items-start">
-                    <X className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
-                    <span>{item}</span>
-                  </li>
-                ))}
+                {tour.exclusions.map((item, index) => <li key={index} className="text-xs text-[#546E7A] flex gap-2.5 items-start"><X className="w-4 h-4 text-red-500 shrink-0 mt-0.5" /><span>{item}</span></li>)}
               </ul>
             </div>
           </section>
+
+          <section id="valores" className="scroll-mt-40 bg-white rounded-3xl p-6 sm:p-10 shadow-premium border border-gray-100">
+            <span className="text-[#F59E0B] font-bold text-[11px] uppercase tracking-widest">Pagamento em condições flexíveis</span>
+            <h2 className="text-2xl font-bold text-[#263238] mt-2">Investimento por Pessoa</h2>
+            <p className="text-xs text-[#546E7A] mt-2">Parte terrestre. Valores em dólares americanos (USD).</p>
+
+            {tour.land_prices?.length ? (
+              <>
+                <div className="hidden md:block overflow-x-auto mt-7 rounded-2xl border border-gray-200">
+                  <table className="w-full min-w-[720px] text-left">
+                    <thead className="bg-[#F59E0B] text-[#263238] text-xs">
+                      <tr><th className="p-4">Por pessoa em</th><th className="p-4">Parcelado normal (Entrada + Cartão)</th><th className="p-4">Parcelado com desconto (Link em USD)</th></tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100">
+                      {tour.land_prices.map((price) => (
+                        <tr key={price.id} className="align-top text-xs text-[#546E7A]">
+                          <th className="p-4 text-[#263238]">{price.room_type_label}</th>
+                          <td className="p-4 leading-relaxed">
+                            {price.consultation_only ? <strong>Consulte-nos</strong> : <><strong className="text-[#263238]">Total: {formatUsd(price.standard_total_usd)}</strong><br />Entrada: {formatUsd(price.standard_entry_usd)} via PIX<br />Saldo: {formatUsd(price.standard_balance_usd)} em {price.standard_installments}x de {formatUsd(price.standard_installment_usd)}</>}
+                          </td>
+                          <td className="p-4 leading-relaxed">
+                            {price.consultation_only ? <strong>Consulte-nos</strong> : <><strong className="text-emerald-700">Total com desconto: {formatUsd(price.discount_total_usd)}</strong><br />{price.discount_installments} parcelas de {formatUsd(price.discount_installment_usd)} por links seguros em USD</>}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <div className="md:hidden space-y-4 mt-7">
+                  {tour.land_prices.map((price) => (
+                    <article key={price.id} className="rounded-2xl border border-gray-200 overflow-hidden">
+                      <h3 className="bg-[#F59E0B] text-[#263238] font-bold px-4 py-3">{price.room_type_label}</h3>
+                      <div className="p-4 text-xs text-[#546E7A] space-y-4">
+                        {price.consultation_only ? <strong>Consulte-nos a respeito.</strong> : <>
+                          <div><strong className="block text-[#263238] mb-1">Entrada + cartão</strong>Total: {formatUsd(price.standard_total_usd)}<br />Entrada: {formatUsd(price.standard_entry_usd)} via PIX<br />Saldo em {price.standard_installments}x de {formatUsd(price.standard_installment_usd)}</div>
+                          <div className="bg-emerald-50 rounded-xl p-3"><strong className="block text-emerald-700 mb-1">Com desconto</strong>Total: {formatUsd(price.discount_total_usd)}<br />{price.discount_installments}x de {formatUsd(price.discount_installment_usd)} via links em USD</div>
+                        </>}
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <div className="rounded-2xl bg-blue-50 border border-blue-100 p-5 mt-7"><p className="text-xs text-[#546E7A]">Valor inicial por pessoa</p><p className="text-2xl font-bold text-[#0B4EA2] mt-1">{formatUsd(tour.base_price)}</p></div>
+            )}
+
+            {tour.payment_notes?.length ? (
+              <div className="bg-amber-50 border border-amber-100 rounded-2xl p-5 mt-6">
+                <h3 className="font-bold text-sm text-[#263238] flex items-center gap-2"><CreditCard className="w-5 h-5 text-[#F59E0B]" /> Notas de pagamento</h3>
+                <ul className="space-y-2 mt-3">{tour.payment_notes.map((note, index) => <li key={index} className="text-xs text-[#546E7A] flex gap-2"><span className="text-[#F59E0B]">•</span>{note}</li>)}</ul>
+              </div>
+            ) : null}
+
+            {tour.airfares?.length ? (
+              <div className="mt-10">
+                <h3 className="text-xl font-bold text-[#263238] flex items-center gap-2"><Plane className="w-5 h-5 text-[#0B4EA2]" /> Parte 2: Passagem Aérea Internacional</h3>
+                <div className="grid gap-4 mt-5">
+                  {tour.airfares.map((airfare) => (
+                    <article key={airfare.id} className="rounded-2xl border border-gray-200 p-5 grid grid-cols-1 sm:grid-cols-[140px_1fr] gap-5 items-center">
+                      <div>
+                        {airfare.airline_logo ? <img src={airfare.airline_logo} alt={airfare.airline} className="max-h-10 max-w-[120px] object-contain object-left" /> : <strong className="text-sm">{airfare.airline}</strong>}
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-[#546E7A]">
+                        <div><span className="block text-[10px] uppercase font-bold text-gray-400">Trecho</span><strong className="text-[#263238]">{airfare.route}</strong></div>
+                        <div><span className="block text-[10px] uppercase font-bold text-gray-400">Valor</span><strong className="text-[#0B4EA2]">{formatUsd(airfare.price_usd)}</strong>{formatBrl(airfare.price_brl) && <span className="block">ou {formatBrl(airfare.price_brl)}</span>}</div>
+                        <div><span className="block text-[10px] uppercase font-bold text-gray-400">Parcelas</span><strong className="text-[#263238]">Até {airfare.installments}x sem juros</strong></div>
+                      </div>
+                      {airfare.notes && <p className="sm:col-start-2 text-[11px] text-gray-500">{airfare.notes}</p>}
+                    </article>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+          </section>
+
+          <section id="partidas" className="scroll-mt-40 bg-white rounded-3xl p-8 sm:p-10 shadow-premium border border-gray-100">
+            <h2 className="text-2xl font-bold text-[#263238] flex items-center gap-2"><Clock3 className="w-6 h-6 text-[#0B4EA2]" /> Próximas Partidas</h2>
+            {departures.length ? (
+              <div className="grid gap-4 mt-6">
+                {departures.map((pkg) => (
+                  <article key={pkg.id} className="border border-gray-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div><h3 className="font-bold text-sm text-[#263238]">{pkg.title}</h3><p className="text-xs text-[#546E7A] mt-1">{formatDate(pkg.start_date)} até {formatDate(pkg.end_date)} &bull; {pkg.available_spots} vagas</p></div>
+                    <div className="sm:text-right"><strong className="block text-[#0B4EA2]">{formatUsd(pkg.price_per_person)}</strong><button onClick={() => selectPackage(pkg)} className="bg-[#0B4EA2] text-white text-xs font-bold px-5 py-2.5 rounded-xl mt-2">Reservar esta data</button></div>
+                  </article>
+                ))}
+              </div>
+            ) : <div className="bg-gray-50 rounded-2xl p-5 mt-6 text-sm text-[#546E7A]">Saídas sob demanda durante todo o ano. Consulte nossa equipe para definir a melhor data.</div>}
+          </section>
+
+          <section id="condicoes" className="scroll-mt-40 bg-white rounded-3xl p-8 sm:p-10 shadow-premium border border-gray-100">
+            <h2 className="text-2xl font-bold text-[#263238] flex items-center gap-2"><CircleDollarSign className="w-6 h-6 text-[#0B4EA2]" /> Condições Gerais</h2>
+            <ul className="space-y-4 mt-6">{conditions.map((condition, index) => <li key={index} className="text-sm text-[#546E7A] flex gap-3"><span className="w-6 h-6 rounded-full bg-[#0B4EA2]/10 text-[#0B4EA2] text-xs font-bold flex items-center justify-center shrink-0">{index + 1}</span><span className="leading-relaxed">{condition}</span></li>)}</ul>
+          </section>
+
+          <section id="mapa" className="scroll-mt-40 bg-white rounded-3xl p-6 sm:p-10 shadow-premium border border-gray-100">
+            <h2 className="text-2xl font-bold text-[#263238] flex items-center gap-2"><MapPin className="w-6 h-6 text-[#0B4EA2]" /> Mapa do Destino</h2>
+            <p className="text-xs text-[#546E7A] mt-2 mb-5">Referência geográfica de {tour.city_name}, {tour.country}.</p>
+            {showMap ? (
+              <iframe src={mapSource} title={`Mapa de ${tour.city_name}`} loading="lazy" className="w-full h-80 rounded-2xl border-0" referrerPolicy="no-referrer-when-downgrade" />
+            ) : (
+              <button onClick={() => setShowMap(true)} className="w-full h-64 rounded-2xl bg-gradient-to-br from-[#082F5B] to-[#0B4EA2] text-white flex flex-col items-center justify-center gap-3 hover:brightness-110 transition-all">
+                <MapPin className="w-10 h-10 text-[#F59E0B]" />
+                <span className="font-bold">Carregar mapa interativo</span>
+                <span className="text-xs text-blue-100">{tour.city_name}, {tour.country}</span>
+              </button>
+            )}
+          </section>
         </div>
 
-        {/* Right Sidebar Booking Card (Col-1) */}
-        <div className="space-y-8">
-          <div className="bg-white rounded-3xl p-8 shadow-premium border border-gray-100 sticky top-24 space-y-6">
+        <aside className="space-y-8">
+          <div className="bg-white rounded-3xl p-8 shadow-premium border border-gray-100 sticky top-36 space-y-6">
             <div>
               <span className="text-xs text-gray-400 block mb-1">Preço Inicial por Pessoa</span>
-              <div className="flex items-baseline gap-2">
-                <span className="text-4xl font-bold text-[#0B4EA2]">${tour.base_price}</span>
-                <span className="text-xs text-gray-500 font-semibold">USD</span>
-              </div>
-              <p className="text-[11px] text-gray-400 mt-1">Valores baseados em acomodação dupla 5★</p>
+              <div className="flex items-baseline gap-2"><span className="text-4xl font-bold text-[#0B4EA2]">${tour.base_price}</span><span className="text-xs text-gray-500 font-semibold">USD</span></div>
+              <p className="text-[11px] text-gray-400 mt-1">Consulte as condições e formas de pagamento.</p>
             </div>
-
-            <div className="border-t border-gray-100 pt-5">
-              <h4 className="font-bold text-sm text-[#263238] mb-3 flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-[#0B4EA2]" /> Próximas Saídas Garantidas
-              </h4>
-
-              <div className="space-y-3">
-                {tour.packages && tour.packages.length > 0 ? (
-                  tour.packages.map((pkg) => (
-                  <div key={pkg.id} className="border border-gray-100 rounded-2xl p-4 bg-gray-50/70 space-y-2">
-                      <div className="flex justify-between items-center">
-                        <span className="text-xs font-bold text-[#263238]">{pkg.title}</span>
-                        <span className="text-xs font-bold text-[#0B4EA2]">${pkg.price_per_person} USD</span>
-                      </div>
-                      <p className="text-[11px] text-gray-500">{pkg.start_date} até {pkg.end_date}</p>
-                      <div className="flex justify-between items-center pt-2">
-                        <span className="text-[10px] text-amber-600 font-semibold">{pkg.available_spots} vagas restantes</span>
-                        <button
-                          onClick={() => selectPackage(pkg)}
-                          className="bg-[#0B4EA2] hover:bg-[#073B7A] text-white text-xs font-bold px-4 py-1.5 rounded-lg transition-colors cursor-pointer shadow"
-                        >
-                          Reservar Data
-                        </button>
-                      </div>
-                  </div>
-                ))
-              ) : (
-                  <div className="text-xs text-gray-500 p-4 bg-gray-50 rounded-xl">
-                    Saídas sob demanda durante todo o ano.
-                  </div>
-                )}
-              </div>
+            <div className="border-t border-gray-100 pt-5 space-y-3 text-xs text-[#546E7A]">
+              <p className="flex items-center gap-2"><Calendar className="w-4 h-4 text-[#0B4EA2]" /> {tour.duration_days} dias de viagem</p>
+              <p className="flex items-center gap-2"><Navigation className="w-4 h-4 text-[#0B4EA2]" /> {tour.city_name}, {tour.country}</p>
+              {tour.includes_flight && <p className="flex items-center gap-2"><Plane className="w-4 h-4 text-[#0B4EA2]" /> Passagem internacional incluída</p>}
             </div>
-
             <div className="border-t border-gray-100 pt-5 space-y-3">
-              <Link
-                href="/contact#orcamento"
-                className="w-full bg-[#0B4EA2] hover:bg-[#073B7A] text-white text-xs font-bold py-3.5 rounded-xl block text-center shadow transition-all"
-              >
-                Personalizar Meu Roteiro
-              </Link>
-              <a
-                href="https://wa.me/201060873700"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full bg-[#25D366] hover:bg-emerald-600 text-white text-xs font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 shadow transition-all"
-              >
-                <MessageCircle className="w-4 h-4" /> Dúvidas no WhatsApp
-              </a>
+              <Link href="/contact#orcamento" className="w-full bg-[#0B4EA2] hover:bg-[#073B7A] text-white text-xs font-bold py-3.5 rounded-xl block text-center shadow transition-all">Personalizar Meu Roteiro</Link>
+              <a href="https://wa.me/5585999948137" target="_blank" rel="noopener noreferrer" className="w-full bg-[#25D366] hover:bg-emerald-600 text-white text-xs font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 shadow transition-all"><MessageCircle className="w-4 h-4" /> Dúvidas no WhatsApp</a>
             </div>
           </div>
-        </div>
+        </aside>
       </div>
     </div>
   );

@@ -77,6 +77,7 @@ class BlogImageDataTests(SimpleTestCase):
     def test_image_name_keeps_public_asset_paths(self):
         self.assertEqual(image_name('/blog-sources/post/main.jpg'), '/blog-sources/post/main.jpg')
         self.assertEqual(image_name('girassol-media/post.jpg'), '/girassol-media/post.jpg')
+        self.assertEqual(image_name('/tour-assets/package.jpg'), '/tour-assets/package.jpg')
 
     def test_image_name_uses_storage_url_for_uploaded_image(self):
         field = SimpleNamespace(name='blogs/upload.jpg', url='/media/blogs/upload.jpg')

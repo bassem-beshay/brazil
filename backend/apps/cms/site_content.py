@@ -80,7 +80,7 @@ def build_site_content() -> dict:
     tour_queryset = (
         Tour.objects.filter(is_active=True)
         .select_related('city__country', 'category')
-        .prefetch_related('images', 'packages')
+        .prefetch_related('images', 'packages', 'land_prices', 'airfares')
         .order_by('display_order', 'name')
     )
     difficulty_labels = {'easy': 'Fácil', 'medium': 'Moderado', 'hard': 'Aventura'}
@@ -97,7 +97,39 @@ def build_site_content() -> dict:
                 'available_spots': package.available_spots,
                 'status': package.status,
             }
-            for package in item.packages.all()
+            for package in sorted(item.packages.all(), key=lambda value: (value.start_date, value.pk))
+        ]
+        land_prices = [
+            {
+                'id': str(price.pk),
+                'room_type': price.room_type,
+                'room_type_label': price.room_label or price.get_room_type_display(),
+                'standard_total_usd': f'{price.standard_total_usd:.2f}' if price.standard_total_usd is not None else None,
+                'standard_entry_usd': f'{price.standard_entry_usd:.2f}' if price.standard_entry_usd is not None else None,
+                'standard_balance_usd': f'{price.standard_balance_usd:.2f}' if price.standard_balance_usd is not None else None,
+                'standard_installments': price.standard_installments,
+                'standard_installment_usd': f'{price.standard_installment_usd:.2f}' if price.standard_installment_usd is not None else None,
+                'discount_total_usd': f'{price.discount_total_usd:.2f}' if price.discount_total_usd is not None else None,
+                'discount_installments': price.discount_installments,
+                'discount_installment_usd': f'{price.discount_installment_usd:.2f}' if price.discount_installment_usd is not None else None,
+                'consultation_only': price.consultation_only,
+                'notes': price.notes,
+            }
+            for price in item.land_prices.all()
+        ]
+        airfares = [
+            {
+                'id': str(airfare.pk),
+                'airline': airfare.airline,
+                'airline_logo': image_name(airfare.airline_logo),
+                'route': airfare.route,
+                'price_usd': f'{airfare.price_usd:.2f}' if airfare.price_usd is not None else None,
+                'price_brl': f'{airfare.price_brl:.2f}' if airfare.price_brl is not None else None,
+                'installments': airfare.installments,
+                'quote_date': airfare.quote_date.isoformat() if airfare.quote_date else None,
+                'notes': airfare.notes,
+            }
+            for airfare in item.airfares.all()
         ]
         tours.append({
             'id': item.source_id or str(item.pk),
@@ -114,12 +146,20 @@ def build_site_content() -> dict:
             'average_rating': number(item.average_rating),
             'reviews_count': item.reviews_count,
             'description': item.description,
+            'highlights': item.highlights,
             'inclusions': item.inclusions,
             'exclusions': item.exclusions,
             'itinerary': item.itinerary,
+            'includes_flight': item.includes_flight,
             'featured': item.featured,
             'is_multi_destination': item.is_multi_destination,
+            'is_vip': item.is_vip,
+            'payment_notes': item.payment_notes,
+            'conditions': item.conditions,
+            'map_embed_url': item.map_embed_url,
             'packages': packages,
+            'land_prices': land_prices,
+            'airfares': airfares,
         })
 
     # Blog content is served by the paginated `/cms/blogs/` API. Keeping the

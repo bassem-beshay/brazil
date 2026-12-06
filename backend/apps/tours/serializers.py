@@ -1,7 +1,10 @@
 from rest_framework import serializers
 from django.db.models import Avg
 from django.contrib.auth import get_user_model
-from .models import Category, Tour, TourImage, TourPackage, Hotel, HotelImage, Room, Vehicle, Review, Wishlist
+from .models import (
+    Category, Tour, TourImage, TourPackage, TourLandPrice, TourAirfare,
+    Hotel, HotelImage, Room, Vehicle, Review, Wishlist,
+)
 from apps.destinations.serializers import CitySerializer
 
 User = get_user_model()
@@ -21,6 +24,28 @@ class TourPackageSerializer(serializers.ModelSerializer):
         model = TourPackage
         fields = ('id', 'title', 'start_date', 'end_date', 'price_per_person', 'available_spots', 'status')
 
+
+class TourLandPriceSerializer(serializers.ModelSerializer):
+    room_type_label = serializers.CharField(source='get_room_type_display', read_only=True)
+
+    class Meta:
+        model = TourLandPrice
+        fields = (
+            'id', 'room_type', 'room_type_label', 'room_label', 'standard_total_usd',
+            'standard_entry_usd', 'standard_balance_usd', 'standard_installments',
+            'standard_installment_usd', 'discount_total_usd', 'discount_installments',
+            'discount_installment_usd', 'consultation_only', 'notes', 'display_order',
+        )
+
+
+class TourAirfareSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TourAirfare
+        fields = (
+            'id', 'airline', 'airline_logo', 'route', 'price_usd', 'price_brl',
+            'installments', 'quote_date', 'notes', 'display_order',
+        )
+
 class ReviewUserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
@@ -39,6 +64,8 @@ class TourSerializer(serializers.ModelSerializer):
     city_detail = CitySerializer(source='city', read_only=True)
     images = TourImageSerializer(many=True, read_only=True)
     packages = TourPackageSerializer(many=True, read_only=True)
+    land_prices = TourLandPriceSerializer(many=True, read_only=True)
+    airfares = TourAirfareSerializer(many=True, read_only=True)
     average_rating = serializers.SerializerMethodField()
     reviews = ReviewSerializer(many=True, read_only=True)
 
@@ -48,7 +75,9 @@ class TourSerializer(serializers.ModelSerializer):
             'id', 'category', 'category_name', 'city', 'city_detail', 'name', 'slug', 
             'description', 'duration_days', 'duration_hours', 'difficulty', 
             'max_group_size', 'inclusions', 'exclusions', 'itinerary', 
-            'base_price', 'featured', 'is_active', 'images', 'packages', 
+            'base_price', 'includes_flight', 'is_multi_destination', 'is_vip',
+            'highlights', 'payment_notes', 'conditions', 'map_embed_url',
+            'featured', 'is_active', 'images', 'packages', 'land_prices', 'airfares',
             'average_rating', 'reviews', 'seo_title', 'seo_description'
         )
 
@@ -66,7 +95,8 @@ class TourListSerializer(serializers.ModelSerializer):
         model = Tour
         fields = (
             'id', 'category_name', 'city_name', 'name', 'slug', 'duration_days', 
-            'difficulty', 'base_price', 'featured', 'primary_image', 'average_rating'
+            'difficulty', 'base_price', 'includes_flight', 'is_multi_destination',
+            'is_vip', 'featured', 'primary_image', 'average_rating'
         )
 
     def get_primary_image(self, obj):

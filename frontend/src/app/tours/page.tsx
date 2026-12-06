@@ -1,11 +1,13 @@
 "use client";
 
 import React, { useState, useEffect, Suspense, useMemo } from 'react';
-import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Search, SlidersHorizontal, Eye, Star, ArrowRight } from 'lucide-react';
+import { Search, SlidersHorizontal, Eye } from 'lucide-react';
 import type { TourPackage } from '@/lib/mockData';
 import { useSiteContent } from '@/context/SiteContentContext';
+import TourCard from '@/components/TourCard';
+import TourGroupNav from '@/components/TourGroupNav';
+import { sortToursChronologically } from '@/lib/tourGroups';
 
 function TourCatalogContent() {
   const { MOCK_TOURS } = useSiteContent();
@@ -36,7 +38,7 @@ function TourCatalogContent() {
         return num === 0 || num <= Number(priceMax);
       });
     }
-    setTours(result);
+    setTours(sortToursChronologically(result));
   };
 
   useEffect(() => {
@@ -64,6 +66,15 @@ function TourCatalogContent() {
             Todos os programas transferidos do site original da Girassol Brasil Viagens e Turismo.
           </p>
         </div>
+      </section>
+
+      <section className="max-w-7xl mx-auto px-6 mt-10" aria-labelledby="tour-groups-title">
+        <div className="text-center max-w-2xl mx-auto mb-6">
+          <span className="text-[#F59E0B] font-bold text-[11px] uppercase tracking-widest">Escolha seu estilo de viagem</span>
+          <h2 id="tour-groups-title" className="text-2xl sm:text-3xl font-bold text-[#263238] mt-2">Tipos de Pacotes</h2>
+          <p className="text-xs sm:text-sm text-[#546E7A] mt-2">Explore páginas dedicadas a cada grupo de roteiro.</p>
+        </div>
+        <TourGroupNav />
       </section>
 
       <div className="max-w-7xl mx-auto px-6 mt-12 flex flex-col lg:flex-row gap-10">
@@ -133,57 +144,7 @@ function TourCatalogContent() {
           {tours.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8">
               {tours.map((tour) => (
-                <div
-                  key={tour.id}
-                >
-                  <Link
-                    href={`/tours/${tour.slug}`}
-                    className="bg-white rounded-3xl overflow-hidden shadow-premium shadow-premium-hover border border-gray-100 block group h-full flex flex-col justify-between"
-                  >
-                    <div>
-                      <div className="h-60 relative w-full overflow-hidden bg-gray-100">
-                        <img
-                          src={tour.primary_image}
-                          alt={tour.name}
-                          loading="eager"
-                          decoding="async"
-                          onError={(e) => {
-                            e.currentTarget.src = '/site-assets/cc25b2eb94a7e175.png';
-                          }}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                        />
-                        {tour.reviews_count > 0 && <div className="absolute top-4 left-4 bg-[#F59E0B] text-xs font-bold px-3 py-1 rounded-full text-[#263238] shadow flex items-center gap-1">
-                          <Star className="w-3.5 h-3.5 fill-current" /> {tour.average_rating} ({tour.reviews_count})
-                        </div>}
-                        <div className="absolute bottom-4 left-4 right-4 bg-black/60 backdrop-blur-md rounded-xl p-2 text-white text-[11px] font-semibold">
-                          {tour.city_name}
-                        </div>
-                      </div>
-                      <div className="p-6">
-                        <div className="flex justify-between items-center text-[10px] uppercase font-bold text-[#0B4EA2] mb-2">
-                          <span>{tour.category}</span>
-                          <span className="text-gray-400 font-normal">{tour.duration_days} Dias</span>
-                        </div>
-                        <h3 className="font-bold text-lg text-[#263238] group-hover:text-[#0B4EA2] transition-colors mb-3 leading-snug">
-                          {tour.name}
-                        </h3>
-                        <p className="text-xs text-[#546E7A] line-clamp-2 font-light leading-relaxed mb-4">
-                          {tour.description}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="px-6 pb-6 pt-3 border-t border-gray-50 flex justify-between items-center">
-                      <div>
-                        <span className="text-[10px] text-gray-400 block">A partir de</span>
-                        <span className="font-bold text-xl text-[#0B4EA2]">{Number(tour.base_price) > 0 ? `$${tour.base_price}` : 'Consulte'} <span className="text-xs font-normal text-gray-500">USD</span></span>
-                      </div>
-                      <span className="bg-gray-50 group-hover:bg-[#0B4EA2] group-hover:text-white transition-all text-[#0B4EA2] text-xs font-semibold px-4 py-2 rounded-xl flex items-center gap-1">
-                        Ver Roteiro <ArrowRight className="w-3.5 h-3.5" />
-                      </span>
-                      </div>
-                    </Link>
-                </div>
+                <TourCard key={tour.id} tour={tour} />
               ))}
             </div>
           ) : (

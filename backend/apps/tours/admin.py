@@ -1,5 +1,8 @@
 from django.contrib import admin
-from .models import Category, Tour, TourImage, TourPackage, Hotel, HotelImage, Room, Vehicle, Review, Wishlist
+from .models import (
+    Category, Tour, TourImage, TourPackage, TourLandPrice, TourAirfare,
+    Hotel, HotelImage, Room, Vehicle, Review, Wishlist,
+)
 
 class TourImageInline(admin.TabularInline):
     model = TourImage
@@ -9,6 +12,16 @@ class TourPackageInline(admin.TabularInline):
     model = TourPackage
     extra = 1
 
+
+class TourLandPriceInline(admin.StackedInline):
+    model = TourLandPrice
+    extra = 0
+
+
+class TourAirfareInline(admin.StackedInline):
+    model = TourAirfare
+    extra = 0
+
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
     list_display = ('name', 'slug', 'icon')
@@ -16,11 +29,17 @@ class CategoryAdmin(admin.ModelAdmin):
 
 @admin.register(Tour)
 class TourAdmin(admin.ModelAdmin):
-    list_display = ('name', 'category', 'city', 'base_price', 'average_rating', 'difficulty', 'featured', 'is_active', 'display_order')
-    list_filter = ('category', 'city', 'difficulty', 'is_multi_destination', 'featured', 'is_active')
+    list_display = (
+        'name', 'category', 'city', 'base_price', 'includes_flight', 'is_multi_destination',
+        'is_vip', 'featured', 'is_active', 'display_order',
+    )
+    list_filter = (
+        'category', 'city', 'difficulty', 'includes_flight', 'is_multi_destination',
+        'is_vip', 'featured', 'is_active',
+    )
     search_fields = ('name', 'description')
     prepopulated_fields = {'slug': ('name',)}
-    inlines = [TourImageInline, TourPackageInline]
+    inlines = [TourImageInline, TourPackageInline, TourLandPriceInline, TourAirfareInline]
 
 @admin.register(TourPackage)
 class TourPackageAdmin(admin.ModelAdmin):

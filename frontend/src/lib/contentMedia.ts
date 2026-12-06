@@ -57,6 +57,7 @@ function usableImage(image: unknown) {
     && (
       image.startsWith('/site-assets/')
       || image.startsWith('/girassol-media/')
+      || image.startsWith('/tour-assets/')
       || image.startsWith('/blog-sources/')
       || image.startsWith('/media/')
       || image.startsWith('https://www.girassolviagens.com/wp-content/uploads/')

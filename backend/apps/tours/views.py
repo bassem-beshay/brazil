@@ -21,14 +21,19 @@ class CategoryViewSet(viewsets.ModelViewSet):
 class TourViewSet(viewsets.ModelViewSet):
     lookup_field = 'slug'
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['category', 'city', 'difficulty', 'featured', 'is_active']
+    filterset_fields = [
+        'category', 'city', 'difficulty', 'includes_flight', 'is_multi_destination',
+        'is_vip', 'featured', 'is_active',
+    ]
     search_fields = ['name', 'description', 'city__name']
     ordering_fields = ['base_price', 'duration_days', 'created_at']
 
     def get_queryset(self):
         if self.action in ['list']:
-            return Tour.objects.filter(is_active=True).prefetch_related('images', 'reviews')
-        return Tour.objects.all().prefetch_related('images', 'packages', 'reviews')
+            return Tour.objects.filter(is_active=True).prefetch_related('images', 'packages', 'reviews')
+        return Tour.objects.all().prefetch_related(
+            'images', 'packages', 'land_prices', 'airfares', 'reviews'
+        )
 
     def get_serializer_class(self):
         if self.action == 'list':

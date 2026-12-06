@@ -42,6 +42,15 @@ class Tour(BaseModel):
     average_rating = models.DecimalField(max_digits=3, decimal_places=2, default=0)
     reviews_count = models.PositiveIntegerField(default=0)
     is_multi_destination = models.BooleanField(default=False)
+    includes_flight = models.BooleanField(
+        default=False,
+        help_text="Mark tours that include an international flight in the advertised package.",
+    )
+    is_vip = models.BooleanField(default=False)
+    highlights = models.JSONField(default=list, blank=True)
+    payment_notes = models.JSONField(default=list, blank=True)
+    conditions = models.JSONField(default=list, blank=True)
+    map_embed_url = models.URLField(max_length=500, blank=True, default='')
     featured = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
 
@@ -80,6 +89,55 @@ class TourPackage(BaseModel):
 
     def __str__(self):
         return f"{self.title} ({self.start_date} to {self.end_date})"
+
+
+class TourLandPrice(models.Model):
+    ROOM_CHOICES = (
+        ('double', 'Duplo'),
+        ('single', 'Single'),
+        ('triple', 'Triplo'),
+        ('other', 'Outro'),
+    )
+
+    tour = models.ForeignKey(Tour, on_delete=models.CASCADE, related_name='land_prices')
+    room_type = models.CharField(max_length=20, choices=ROOM_CHOICES, default='double')
+    room_label = models.CharField(max_length=100, blank=True, default='')
+    standard_total_usd = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    standard_entry_usd = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    standard_balance_usd = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    standard_installments = models.PositiveIntegerField(null=True, blank=True)
+    standard_installment_usd = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    discount_total_usd = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    discount_installments = models.PositiveIntegerField(null=True, blank=True)
+    discount_installment_usd = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    consultation_only = models.BooleanField(default=False)
+    notes = models.TextField(blank=True, default='')
+    display_order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['display_order', 'pk']
+
+    def __str__(self):
+        return f"{self.tour.name} - {self.room_label or self.get_room_type_display()}"
+
+
+class TourAirfare(models.Model):
+    tour = models.ForeignKey(Tour, on_delete=models.CASCADE, related_name='airfares')
+    airline = models.CharField(max_length=120)
+    airline_logo = models.ImageField(upload_to='airlines/', blank=True)
+    route = models.CharField(max_length=255)
+    price_usd = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    price_brl = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    installments = models.PositiveIntegerField(null=True, blank=True)
+    quote_date = models.DateField(null=True, blank=True)
+    notes = models.TextField(blank=True, default='')
+    display_order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['display_order', 'pk']
+
+    def __str__(self):
+        return f"{self.airline} - {self.route}"
 
 class Hotel(BaseModel):
     city = models.ForeignKey(City, on_delete=models.CASCADE, related_name='hotels')

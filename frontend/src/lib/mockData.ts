@@ -39,11 +39,17 @@ export interface TourPackage {
   average_rating: number;
   reviews_count: number;
   description: string;
+  highlights: string[];
   inclusions: string[];
   exclusions: string[];
   itinerary: ItineraryDay[];
+  includes_flight?: boolean;
   featured?: boolean;
   is_multi_destination?: boolean;
+  is_vip?: boolean;
+  payment_notes?: string[];
+  conditions?: string[];
+  map_embed_url?: string;
   packages?: {
     id: string;
     title: string;
@@ -52,6 +58,32 @@ export interface TourPackage {
     price_per_person: string;
     available_spots: number;
     status: string;
+  }[];
+  land_prices?: {
+    id: string;
+    room_type: string;
+    room_type_label: string;
+    standard_total_usd: string | null;
+    standard_entry_usd: string | null;
+    standard_balance_usd: string | null;
+    standard_installments: number | null;
+    standard_installment_usd: string | null;
+    discount_total_usd: string | null;
+    discount_installments: number | null;
+    discount_installment_usd: string | null;
+    consultation_only: boolean;
+    notes: string;
+  }[];
+  airfares?: {
+    id: string;
+    airline: string;
+    airline_logo: string;
+    route: string;
+    price_usd: string | null;
+    price_brl: string | null;
+    installments: number | null;
+    quote_date: string | null;
+    notes: string;
   }[];
 }
 
