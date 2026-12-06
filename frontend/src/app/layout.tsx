@@ -6,7 +6,7 @@ import '@/styles/globals.css';
 import { AuthProvider } from '@/context/AuthContext';
 import { SiteContentProvider } from '@/context/SiteContentContext';
 import { getSiteContent } from '@/lib/siteContent';
-import { Facebook, Instagram, Mail, MapPin, Menu as MenuIcon, MessageCircle, Phone, ShieldCheck } from 'lucide-react';
+import { BadgeCheck, Facebook, Instagram, Mail, MapPin, Menu as MenuIcon, MessageCircle, Phone } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: 'Girassol Brasil Viagens e Turismo | Viagens pelo Mundo',
@@ -44,10 +44,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body style={{ fontFamily: '"Plus Jakarta Sans", sans-serif' }} className="bg-[#F8F9FA] text-[#263238] antialiased">
         <AuthProvider>
           <SiteContentProvider initialContent={siteContent}>
-            <div className="bg-[#0B4EA2] text-white text-[11px] py-2 px-6 hidden sm:block">
-              <div className="max-w-7xl mx-auto flex justify-between items-center gap-6 font-medium">
-                <span className="flex items-center gap-2 truncate">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#F59E0B] shrink-0" />
+            <div className="bg-[#0B4EA2] text-white text-[11px] py-2 px-6 hidden md:block">
+              <div className="max-w-7xl mx-auto grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 font-medium">
+                <span className="flex items-center gap-1.5 whitespace-nowrap">
+                  <BadgeCheck className="w-3.5 h-3.5 text-[#F59E0B] shrink-0" />
+                  Membro da ABAV Nº 0177-CE
+                </span>
+                <span className="hidden lg:block truncate text-center">
                   OPERADORA BRASILEIRA ESPECIALISTA EM EGITO, JORDÂNIA, DUBAI, ORIENTE MÉDIO, ÍNDIA, TAILÂNDIA &amp; OUTROS DESTINOS
                 </span>
                 <a href="https://wa.me/5585999948137" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-white hover:text-[#F59E0B] transition-colors whitespace-nowrap">
@@ -58,14 +61,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
             <header className="sticky top-0 left-0 right-0 z-50 glass-effect shadow-premium border-b border-gray-100/80">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex justify-between items-center gap-4">
-                <Link href="/" className="group shrink-0" aria-label="Girassol Brasil Viagens e Turismo">
+                <Link href="/" className="group shrink-0" aria-label="Girasol Egypt Travel and Tours">
                   <Image
-                    src="/brand/girassol-brasil-transparent.png"
-                    alt="Girassol Brasil Viagens e Turismo"
+                    src="/brand/girasol-egypt-logo.png"
+                    alt="Girasol Egypt Travel and Tours"
                     width={1322}
                     height={784}
                     priority
-                    className="h-14 sm:h-16 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+                    className="h-16 sm:h-[4.25rem] w-auto object-contain transition-transform duration-300 group-hover:scale-[1.02]"
                   />
                 </Link>
 
@@ -104,7 +107,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <footer className="bg-[#082F5B] text-white pt-20 pb-10 mt-24 border-t-4 border-[#F59E0B]">
               <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12">
                 <div className="space-y-5">
-                  <Image src="/brand/girassol-brasil-transparent.png" alt="Girassol Brasil Viagens e Turismo" width={1322} height={784} className="h-24 w-auto object-contain object-left" />
+                  <div className="inline-flex w-fit rounded-xl bg-white p-2">
+                    <Image src="/brand/girasol-egypt-logo.png" alt="Girasol Egypt Travel and Tours" width={1322} height={784} className="h-24 w-auto object-contain object-left" />
+                  </div>
                   <p className="text-sm text-blue-100/80 leading-relaxed text-justify">
                     Agência brasileira especialista em organização de viagens nacionais e internacionais, com atendimento personalizado, segurança, conforto, amor e cuidado.
                   </p>
