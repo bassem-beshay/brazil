@@ -56,6 +56,7 @@ function usableImage(image: unknown) {
   return typeof image === 'string'
     && (
       image.startsWith('/site-assets/')
+      || image.startsWith('/destination-assets/')
       || image.startsWith('/girassol-media/')
       || image.startsWith('/tour-assets/')
       || image.startsWith('/blog-sources/')

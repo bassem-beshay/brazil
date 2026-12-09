@@ -2,8 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Search, MapPin, Compass, ArrowRight, Sparkles, Filter } from 'lucide-react';
-import type { Destination } from '@/lib/mockData';
+import { Search, Compass, ArrowRight } from 'lucide-react';
 import { useSiteContent } from '@/context/SiteContentContext';
 import ResponsiveHeroMedia from '@/components/ResponsiveHeroMedia';
 
@@ -37,7 +36,7 @@ export default function DestinationsPage() {
             Nossos Destinos
           </h1>
           <p className="text-gray-200 text-sm sm:text-base max-w-2xl mx-auto font-light">
-            Do patrimônio arqueológico imortal do Egito e do Oriente Médio às maravilhas tropicais e culturais da América do Sul.
+            Nove destinos extraordinários entre o Egito, Oriente Médio, África, Europa e Ásia, com roteiros culturais e experiências personalizadas.
           </p>
         </div>
       </section>
@@ -49,9 +48,11 @@ export default function DestinationsPage() {
           <div className="flex flex-wrap gap-2 w-full md:w-auto">
             {[
               { id: 'all', label: 'Todos os Destinos' },
-              { id: 'egito', label: 'Egito & Mar Vermelho' },
-              { id: 'america-do-sul', label: 'Brasil & América do Sul' },
-              { id: 'multi-destino', label: 'Multi-Países (Egito + Jordânia + Dubai)' },
+              { id: 'egito', label: 'Egito' },
+              { id: 'oriente-medio', label: 'Oriente Médio' },
+              { id: 'africa', label: 'África' },
+              { id: 'europa-asia', label: 'Europa & Ásia' },
+              { id: 'asia', label: 'Ásia' },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -143,7 +144,11 @@ export default function DestinationsPage() {
                   <div className="px-6 pb-6 pt-3 border-t border-gray-50 flex justify-between items-center">
                     <div>
                       <span className="text-[10px] text-gray-400 block">Roteiros a partir de</span>
-                      <span className="font-bold text-lg text-[#0B4EA2]">${dest.starting_price} <span className="text-[10px] font-normal text-gray-500">USD</span></span>
+                      {dest.starting_price > 0 ? (
+                        <span className="font-bold text-lg text-[#0B4EA2]">${dest.starting_price} <span className="text-[10px] font-normal text-gray-500">USD</span></span>
+                      ) : (
+                        <span className="font-bold text-sm text-[#0B4EA2]">Consulte-nos</span>
+                      )}
                     </div>
                     <span className="text-xs font-bold text-[#0B4EA2] group-hover:text-[#073B7A] flex items-center gap-1">
                       Ver Detalhes <ArrowRight className="w-3.5 h-3.5" />

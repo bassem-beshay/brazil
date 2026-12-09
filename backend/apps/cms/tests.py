@@ -17,7 +17,7 @@ from apps.core.management.commands.import_site_data import clean_blog_content
 from apps.core.management.commands.import_site_data import DEFAULT_SOURCE
 from apps.core.management.commands.apply_blog_word_directives import DELETE_SLUGS, PHOTO_SLUGS
 
-from .models import Author, Blog
+from .models import Author, Blog, FAQ
 from .serializers import BlogSerializer
 from .site_content import blog_gallery, build_site_content, image_name
 
@@ -78,6 +78,7 @@ class BlogImageDataTests(SimpleTestCase):
         self.assertEqual(image_name('/blog-sources/post/main.jpg'), '/blog-sources/post/main.jpg')
         self.assertEqual(image_name('girassol-media/post.jpg'), '/girassol-media/post.jpg')
         self.assertEqual(image_name('/tour-assets/package.jpg'), '/tour-assets/package.jpg')
+        self.assertEqual(image_name('/destination-assets/review-egito.jpg'), '/destination-assets/review-egito.jpg')
 
     def test_image_name_uses_storage_url_for_uploaded_image(self):
         field = SimpleNamespace(name='blogs/upload.jpg', url='/media/blogs/upload.jpg')
@@ -186,3 +187,17 @@ class BlogPublicApiTests(TestCase):
         content = build_site_content()
         self.assertEqual(content['MOCK_BLOG_POSTS'], [])
         self.assertEqual(content['SITE_META']['blog_count'], 1)
+
+
+class FAQReviewDataTests(TestCase):
+    def test_review_replaces_faq_catalog_with_ten_ordered_questions(self):
+        faqs = list(FAQ.objects.order_by('order'))
+        self.assertEqual(len(faqs), 10)
+        self.assertEqual(faqs[0].question, 'Como reservo um tour ou pacote?')
+        self.assertEqual(faqs[-1].question, 'Que tipo de acomodações vocês usam?')
+        self.assertIn('Mais de 60 dias: 10%', faqs[2].answer)
+        self.assertIn('tarifa não reembolsável', faqs[3].answer)
+        self.assertEqual(
+            {faq.source_category for faq in faqs},
+            {'reservas', 'pagamentos', 'cancelamentos', 'pacotes'},
+        )

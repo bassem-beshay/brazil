@@ -2,11 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import {
-  HelpCircle, ChevronDown, Search, MessageCircle,
-  Phone, Mail, ShieldCheck, FileText, CheckCircle2
-} from 'lucide-react';
-import type { FAQItem } from '@/lib/mockData';
+import { HelpCircle, ChevronDown, Search, MessageCircle, Mail } from 'lucide-react';
 import { useSiteContent } from '@/context/SiteContentContext';
 import ResponsiveHeroMedia from '@/components/ResponsiveHeroMedia';
 
@@ -14,7 +10,7 @@ export default function FAQPage() {
   const { MOCK_FAQS } = useSiteContent();
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [openItems, setOpenItems] = useState<Record<string, boolean>>({ 'faq-1': true, 'faq-2': true });
+  const [openItems, setOpenItems] = useState<Record<string, boolean>>({ 'faq-review-1': true });
 
   const toggleItem = (id: string) => {
     setOpenItems(prev => ({ ...prev, [id]: !prev[id] }));
@@ -22,11 +18,10 @@ export default function FAQPage() {
 
   const categories = [
     { id: 'all', label: 'Todas as Dúvidas' },
-    { id: 'reservas', label: 'Reservas & Pagamentos' },
-    { id: 'vistos', label: 'Vistos & Documentação' },
-    { id: 'cruzeiro', label: 'Cruzeiro no Rio Nilo' },
-    { id: 'seguranca', label: 'Segurança & Saúde' },
-    { id: 'geral', label: 'Informações Gerais' }
+    { id: 'reservas', label: 'Reservas' },
+    { id: 'pagamentos', label: 'Pagamentos' },
+    { id: 'cancelamentos', label: 'Cancelamentos' },
+    { id: 'pacotes', label: 'Pacotes & Serviços' },
   ];
 
   const filteredFAQs = MOCK_FAQS.filter((faq) => {
@@ -49,10 +44,10 @@ export default function FAQPage() {
             Central de Ajuda & Informações
           </span>
           <h1 className="text-4xl sm:text-5xl font-bold tracking-tight mb-3">
-            Perguntas Frequentes (FAQ)
+            Perguntas Frequentes
           </h1>
-          <p className="text-gray-200 text-xs sm:text-sm max-w-xl mx-auto font-light">
-            Tudo o que você precisa saber sobre vistos, reservas, cruzeiros no Nilo, vestuário e segurança no Egito.
+          <p className="text-gray-200 text-xs sm:text-sm max-w-2xl mx-auto font-light leading-relaxed">
+            Reunimos aqui as respostas para as perguntas mais frequentes sobre nossos pacotes internacionais, o processo de reserva e as informações essenciais para você viajar com tranquilidade. Se não encontrar o que procura, é só falar com a nossa equipe.
           </p>
         </div>
       </section>
@@ -63,7 +58,7 @@ export default function FAQPage() {
           <Search className="w-5 h-5 text-[#0B4EA2] shrink-0" />
           <input
             type="text"
-            placeholder="Digite sua dúvida (ex: visto, pagamento, cruzeiro, idioma...)"
+            placeholder="Digite sua dúvida (ex: reserva, pagamento, cancelamento, guia...)"
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             className="w-full text-xs sm:text-sm outline-none text-[#263238] placeholder:text-gray-400"
@@ -109,8 +104,8 @@ export default function FAQPage() {
                 </button>
 
                 {isOpen && (
-                  <div className="px-6 pb-6 pt-2 text-sm text-[#546E7A] leading-relaxed font-light border-t border-gray-50">
-                    <p>{faq.answer}</p>
+                  <div className="px-6 pb-6 pt-4 text-sm text-[#546E7A] leading-7 font-light border-t border-gray-50">
+                    <p className="whitespace-pre-line">{faq.answer}</p>
                   </div>
                 )}
               </div>

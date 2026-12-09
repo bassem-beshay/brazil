@@ -2,10 +2,9 @@
 
 import React, { use } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import {
-  MapPin, Calendar, Clock, Globe2, Coins, CheckCircle,
-  ArrowRight, Sparkles, MessageCircle, Star, Compass
+  Calendar, Clock, Globe2, Coins, CheckCircle,
+  ArrowRight, MessageCircle, Compass
 } from 'lucide-react';
 import { useSiteContent } from '@/context/SiteContentContext';
 import ResponsiveHeroMedia from '@/components/ResponsiveHeroMedia';
@@ -13,20 +12,22 @@ import ResponsiveHeroMedia from '@/components/ResponsiveHeroMedia';
 export default function SingleDestinationPage({ params }: { params: Promise<{ slug: string }> }) {
   const { MOCK_DESTINATIONS, MOCK_TOURS } = useSiteContent();
   const resolvedParams = use(params);
-  const router = useRouter();
+  const destination = MOCK_DESTINATIONS.find(d => d.slug === resolvedParams.slug);
 
-  const destination = MOCK_DESTINATIONS.find(d => d.slug === resolvedParams.slug) || MOCK_DESTINATIONS[0];
-  const heroImageBySlug: Record<string, string> = {
-    cairo: '/site-assets/cc25b2eb94a7e175.png',
-    'luxor-aswan': '/site-assets/2eee2d63670661aa.jpg',
-    'sharm-el-sheikh': '/site-assets/340eaaf95101bd52.png',
-    hurghada: '/site-assets/fb1a3cc0cf94e9f2.png',
-    alexandria: '/site-assets/67c24c730d8b8a5a.png',
-    siwa: '/site-assets/3b9cb8128b4300d5.png',
-    jordania: '/site-assets/be66a3791d60c940.png',
-    dubai: '/site-assets/beb26a1d728797db.png',
-  };
-  const heroImage = heroImageBySlug[destination.slug] || destination.cover_image;
+  if (!destination) {
+    return (
+      <main className="min-h-[70vh] bg-[#F8F9FA] flex items-center justify-center px-6">
+        <div className="max-w-lg rounded-3xl bg-white border border-gray-100 shadow-premium p-10 text-center">
+          <Compass className="w-12 h-12 text-[#0B4EA2] mx-auto mb-4" />
+          <h1 className="text-2xl font-bold text-[#263238] mb-3">Destino não encontrado</h1>
+          <p className="text-sm text-[#546E7A] mb-7">Este destino não está disponível no catálogo atual da Girassol.</p>
+          <Link href="/destinations" className="inline-flex items-center gap-2 rounded-xl bg-[#0B4EA2] px-6 py-3 text-xs font-bold text-white">
+            Ver os destinos disponíveis <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+      </main>
+    );
+  }
 
   // Find related tours matching this destination
   const relatedTours = MOCK_TOURS.filter(t =>
@@ -39,7 +40,7 @@ export default function SingleDestinationPage({ params }: { params: Promise<{ sl
     <div className="bg-[#F8F9FA] min-h-screen pb-24">
       {/* 1. Hero Section */}
       <section className="relative h-[54vh] min-h-[380px] bg-[#1A252C] flex items-end overflow-hidden">
-        <ResponsiveHeroMedia src={heroImage} alt={destination.name} backdropClassName="opacity-35" imageClassName="opacity-65" />
+        <ResponsiveHeroMedia src={destination.cover_image} alt={destination.name} backdropClassName="opacity-35" imageClassName="opacity-65" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#1A252C] via-black/40 to-transparent" />
 
         <div className="relative z-10 max-w-7xl mx-auto px-6 pb-12 w-full text-white">
@@ -226,11 +227,13 @@ export default function SingleDestinationPage({ params }: { params: Promise<{ sl
             <div className="p-4 bg-gray-50 rounded-2xl border border-gray-100 space-y-2 text-xs text-[#263238]">
               <div className="flex justify-between">
                 <span className="text-gray-500">Pacotes a partir de:</span>
-                <span className="font-bold text-[#0B4EA2]">${destination.starting_price} USD</span>
+                <span className="font-bold text-[#0B4EA2]">
+                  {destination.starting_price > 0 ? `$${destination.starting_price} USD` : 'Consulte-nos'}
+                </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-500">Guias privativos:</span>
-                <span className="font-bold">Em Português</span>
+                <span className="font-bold">Conforme o roteiro</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-500">Tipo de viagem:</span>
