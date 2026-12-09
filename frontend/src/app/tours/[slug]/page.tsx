@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, use, useState } from 'react';
+import React, { use, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -47,14 +47,28 @@ export default function TourDetailPage({ params }: { params: Promise<{ slug: str
   const { MOCK_TOURS } = useSiteContent();
   const resolvedParams = use(params);
   const router = useRouter();
-  const findTour = (slug: string) => MOCK_TOURS.find((item) => item.slug === slug) || MOCK_TOURS[0];
-  const [tour, setTour] = useState<TourPackage>(findTour(resolvedParams.slug));
+  const tour = MOCK_TOURS.find((item) => item.slug === resolvedParams.slug);
   const [wishlisted, setWishlisted] = useState(false);
   const [showMap, setShowMap] = useState(false);
 
-  useEffect(() => {
-    setTour(findTour(resolvedParams.slug));
-  }, [resolvedParams.slug, MOCK_TOURS]);
+  if (!tour) {
+    return (
+      <main className="min-h-[70vh] bg-[#F8F9FA] px-6 py-24 flex items-center justify-center">
+        <div className="max-w-xl rounded-3xl border border-gray-100 bg-white p-10 text-center shadow-premium">
+          <h1 className="text-3xl font-bold text-[#263238]">Pacote não encontrado</h1>
+          <p className="mt-4 text-sm leading-relaxed text-[#546E7A]">
+            Este pacote não está mais disponível. Consulte o catálogo para conhecer as viagens atuais.
+          </p>
+          <Link
+            href="/tours"
+            className="mt-7 inline-flex items-center gap-2 rounded-xl bg-[#0B4EA2] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#083B7A]"
+          >
+            <ArrowLeft className="h-4 w-4" /> Ver pacotes disponíveis
+          </Link>
+        </div>
+      </main>
+    );
+  }
 
   const selectPackage = (pkg: NonNullable<TourPackage['packages']>[number]) => {
     localStorage.setItem('checkout_package', JSON.stringify({

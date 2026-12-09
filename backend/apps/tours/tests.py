@@ -1,6 +1,8 @@
 from datetime import date
+from importlib import import_module
+from pathlib import Path
 
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 
 from apps.cms.site_content import build_site_content
 from apps.destinations.models import City, Country
@@ -83,3 +85,49 @@ class TourGroupAndPricingTests(TestCase):
         self.assertEqual(data['return_airport'], 'Aeroporto Internacional do Cairo')
         self.assertEqual(len(data['land_prices']), 1)
         self.assertEqual(len(data['airfares']), 1)
+
+
+class TourReviewPartsThreeToFiveManifestTests(SimpleTestCase):
+    def setUp(self):
+        self.review = import_module(
+            'apps.tours.migrations.0009_apply_tour_reviews_parts_3_5'
+        )
+
+    def test_review_manifest_is_complete_and_disjoint(self):
+        update_slugs = set(self.review.TOUR_UPDATES)
+
+        self.assertEqual(len(update_slugs), 15)
+        self.assertEqual(len(self.review.DELETE_SLUGS), 2)
+        self.assertFalse(update_slugs & self.review.DELETE_SLUGS)
+        self.assertEqual(
+            self.review.DELETE_SLUGS,
+            {
+                'o-melhor-do-egito-classico',
+                'viagem-ao-egito-e-libano-por-14-dias',
+            },
+        )
+
+    def test_every_supplied_review_image_is_bundled(self):
+        project_root = Path(__file__).resolve().parents[3]
+        image_paths = [
+            values['image']
+            for values in self.review.TOUR_UPDATES.values()
+            if values.get('image')
+        ]
+
+        self.assertEqual(len(image_paths), 14)
+        for image_path in image_paths:
+            self.assertTrue(image_path.startswith('/tour-assets/'))
+            self.assertTrue(
+                (project_root / 'frontend' / 'public' / image_path.lstrip('/')).is_file(),
+                image_path,
+            )
+
+    def test_missing_values_are_not_guessed(self):
+        monte_sinai = self.review.TOUR_UPDATES['viagem-egito-incrivel-monte-sinai']
+        natal = self.review.TOUR_UPDATES['viagem-natal-e-reveillon-ao-egito']
+
+        self.assertNotIn('base_price', monte_sinai)
+        self.assertNotIn('base_price', natal)
+        self.assertNotIn('image', natal)
+        self.assertFalse(natal['includes_flight'])
