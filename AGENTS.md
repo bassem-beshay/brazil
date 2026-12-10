@@ -43,8 +43,10 @@ this document.
 - Compose file: `docker-compose.production.yml`
 - Public application endpoint currently verified: `http://50.6.250.81:8081`
 - Production Git branch: `master`
-- Verified production revision on 2026-12-10:
-  `c4c065cd89b72210db5d344ebb87d2dff9b80e06`
+- Production baseline before the 2026-12-10 site review:
+  `c4c065cd89b72210db5d344ebb87d2dff9b80e06`.
+- The site review implementation was deployed from commit:
+  `9f36950af2c30510d44ad664b5bb16ccfc55d77f`.
 - Docker access for this user requires `sudo`.
 - Never store passwords, secrets, or `.env.production` values in this file,
   Git, chat summaries, or logs.
