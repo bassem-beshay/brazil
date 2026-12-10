@@ -1,8 +1,13 @@
 from collections import Counter
+import json
+from urllib.error import URLError
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
 
+from django.conf import settings
 from django.db import connection
 from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework import filters, permissions, viewsets
+from rest_framework import filters, permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -14,6 +19,7 @@ from .serializers import (
     BlogDetailSerializer,
     BlogSerializer,
     BlogSummarySerializer,
+    ContactInquirySerializer,
     FAQSerializer,
     MenuSerializer,
     PageSerializer,
@@ -139,6 +145,70 @@ class SiteContentView(APIView):
 
     def get(self, request):
         return Response(build_site_content())
+
+
+class ContactInquiryView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def get(self, request):
+        site_key = settings.RECAPTCHA_SITE_KEY
+        return Response({
+            'enabled': bool(site_key and settings.RECAPTCHA_SECRET_KEY),
+            'site_key': site_key,
+        })
+
+    def post(self, request):
+        if not settings.RECAPTCHA_SITE_KEY or not settings.RECAPTCHA_SECRET_KEY:
+            return Response(
+                {'detail': 'O formulário seguro ainda não foi configurado.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        serializer = ContactInquirySerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        remote_ip = self._remote_ip(request)
+        if not self._verify_recaptcha(
+            serializer.validated_data['recaptcha_token'],
+            remote_ip,
+        ):
+            return Response(
+                {'recaptcha_token': ['Não foi possível validar o reCAPTCHA. Tente novamente.']},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        serializer.save(
+            ip_address=remote_ip or None,
+            user_agent=request.META.get('HTTP_USER_AGENT', '')[:500],
+        )
+        return Response(
+            {'detail': 'Mensagem enviada com sucesso.'},
+            status=status.HTTP_201_CREATED,
+        )
+
+    @staticmethod
+    def _remote_ip(request):
+        forwarded = request.META.get('HTTP_X_FORWARDED_FOR', '')
+        return (forwarded.split(',', 1)[0].strip() if forwarded else request.META.get('REMOTE_ADDR', ''))
+
+    @staticmethod
+    def _verify_recaptcha(token, remote_ip):
+        payload = {
+            'secret': settings.RECAPTCHA_SECRET_KEY,
+            'response': token,
+        }
+        if remote_ip:
+            payload['remoteip'] = remote_ip
+        request = Request(
+            'https://www.google.com/recaptcha/api/siteverify',
+            data=urlencode(payload).encode(),
+            method='POST',
+        )
+        try:
+            with urlopen(request, timeout=8) as response:
+                result = json.loads(response.read().decode())
+        except (OSError, URLError, ValueError, json.JSONDecodeError):
+            return False
+        return result.get('success') is True
 
 
 class MenuViewSet(viewsets.ModelViewSet):

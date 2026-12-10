@@ -6,7 +6,8 @@ import '@/styles/globals.css';
 import { AuthProvider } from '@/context/AuthContext';
 import { SiteContentProvider } from '@/context/SiteContentContext';
 import { getSiteContent } from '@/lib/siteContent';
-import { BadgeCheck, Facebook, Instagram, Mail, MapPin, Menu as MenuIcon, MessageCircle, Phone } from 'lucide-react';
+import ObfuscatedEmailLink from '@/components/ObfuscatedEmailLink';
+import { BadgeCheck, Facebook, Instagram, MapPin, Menu as MenuIcon, MessageCircle, Phone, Send } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: 'Girassol Brasil Viagens e Turismo | Viagens pelo Mundo',
@@ -61,10 +62,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
             <header className="sticky top-0 left-0 right-0 z-50 glass-effect shadow-premium border-b border-gray-100/80">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex justify-between items-center gap-4">
-                <Link href="/" className="group shrink-0" aria-label="Girasol Egypt Travel and Tours">
+                <Link href="/" className="group shrink-0" aria-label="Girassol Brasil Viagens e Turismo">
                   <Image
-                    src="/brand/girasol-egypt-logo.png"
-                    alt="Girasol Egypt Travel and Tours"
+                    src="/brand/girassol-brasil-transparent.png"
+                    alt="Girassol Brasil Viagens e Turismo"
                     width={1322}
                     height={784}
                     priority
@@ -106,17 +107,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
             <footer className="bg-[#082F5B] text-white pt-20 pb-10 mt-24 border-t-4 border-[#F59E0B]">
               <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12">
-                <div className="space-y-5">
+                <div className="space-y-5 text-left">
                   <div className="inline-flex w-fit rounded-xl bg-white p-2">
-                    <Image src="/brand/girasol-egypt-logo.png" alt="Girasol Egypt Travel and Tours" width={1322} height={784} className="h-24 w-auto object-contain object-left" />
+                    <Image src="/brand/girassol-brasil-transparent.png" alt="Girassol Brasil Viagens e Turismo" width={1322} height={784} className="h-24 w-auto object-contain object-left" />
                   </div>
-                  <p className="text-sm text-blue-100/80 leading-relaxed text-justify">
-                    Agência brasileira especialista em organização de viagens nacionais e internacionais, com atendimento personalizado, segurança, conforto, amor e cuidado.
+                  <p className="text-left text-sm leading-relaxed text-blue-100/80">
+                    Operadora e agência brasileira especialista em viagens internacionais, com atendimento personalizado, segurança, conforto, amor e cuidado.
                   </p>
-                  <Image src="/brand/girassol-group.png" alt="Grupo Girassol Brasil e Egito" width={1318} height={726} className="w-full max-w-[240px] h-auto rounded-lg bg-white" />
                 </div>
 
-                <div>
+                <div className="text-left">
                   <h2 className="font-semibold text-xs mb-5 text-[#F59E0B] uppercase tracking-wider">Navegação</h2>
                   <ul className="space-y-3 text-sm text-blue-100/80">
                     {navigation.map((item) => <li key={item.href}><Link href={item.href} className="hover:text-white transition-colors">{item.label}</Link></li>)}
@@ -125,21 +125,32 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   </ul>
                 </div>
 
-                <div>
+                <div className="text-left">
                   <h2 className="font-semibold text-xs mb-5 text-[#F59E0B] uppercase tracking-wider">Somos membros de</h2>
                   <div className="space-y-4">
                     <div className="bg-white rounded-xl p-3"><Image src="/brand/abav-0177-ce.jpg" alt="ABAV número 0177-CE" width={347} height={159} className="w-full h-24 object-contain" /></div>
                     <div className="bg-white rounded-xl p-3"><Image src="/brand/cadastur.jpg" alt="Cadastur — empresa credenciada" width={347} height={159} className="w-full h-24 object-contain" /></div>
+                    <div>
+                      <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-blue-100/80">Integrantes do Grupo Girassol</p>
+                      <div className="w-fit rounded-xl bg-white p-2">
+                        <Image src="/brand/girassol-group.png" alt="Integrantes do Grupo Girassol" width={1318} height={726} className="h-16 w-auto max-w-full object-contain" />
+                      </div>
+                    </div>
                   </div>
                 </div>
 
-                <div>
+                <div className="text-left">
                   <h2 className="font-semibold text-xs mb-5 text-[#F59E0B] uppercase tracking-wider">Contato</h2>
                   <div className="space-y-4 text-sm text-blue-100/80">
-                    <p className="flex items-start gap-2"><MapPin className="w-4 h-4 text-[#F59E0B] shrink-0 mt-0.5" /> Rua Joaquim Nabuco, 2105, Loja B, Aldeota, Fortaleza - CE, CEP 60.125-121, Brasil.</p>
-                    <a href="tel:+5585999948137" className="flex items-center gap-2 hover:text-white"><Phone className="w-4 h-4 text-[#F59E0B]" /> +55 85 99994-8137</a>
-                    <a href="tel:+558530676311" className="flex items-center gap-2 hover:text-white"><Phone className="w-4 h-4 text-[#F59E0B]" /> +55 85 3067-6311</a>
-                    <a href="mailto:contato@girassolviagens.com" className="flex items-center gap-2 hover:text-white"><Mail className="w-4 h-4 text-[#F59E0B]" /> contato@girassolviagens.com</a>
+                    <p className="flex items-start gap-2"><MapPin className="w-4 h-4 text-[#F59E0B] shrink-0 mt-0.5" /> Av: António Sales 2187. Sala 806. Cep: 60.135-203. Dionísio Torres. Fortaleza - Ceará - Brasil.</p>
+                    <a href="https://wa.me/5585999047787" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-white"><Phone className="w-4 h-4 text-[#F59E0B]" /> +55 (85) 99904-7787</a>
+                    <a href="https://wa.me/5585999948137" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-white"><Phone className="w-4 h-4 text-[#F59E0B]" /> +55 (85) 99994-8137</a>
+                    <ObfuscatedEmailLink />
+                    <a href="https://wa.me/5585999948137" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-white"><MessageCircle className="w-4 h-4 text-[#25D366]" /> Chat por WhatsApp</a>
+                    <span aria-disabled="true" title="Telegram — Em breve" className="flex cursor-not-allowed items-center gap-2 text-blue-100/50">
+                      <Send className="h-4 w-4 text-[#F59E0B]" />
+                      Chat por Telegram <span className="text-[10px] font-semibold uppercase tracking-wide">Em breve</span>
+                    </span>
                   </div>
                   <h3 className="font-semibold text-xs text-white mt-7 mb-3">Siga-nos nas redes sociais</h3>
                   <div className="flex gap-3">
@@ -150,9 +161,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 </div>
               </div>
 
-              <div className="max-w-7xl mx-auto px-6 border-t border-white/10 mt-14 pt-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-blue-100/60">
-                <p>&copy; {new Date().getFullYear()} Girassol Brasil Viagens e Turismo. Todos os direitos reservados.</p>
-                <p>CNPJ 17.215.361/0001-58 &bull; ABAV 0177-CE &bull; Cadastur desde 2013</p>
+              <div className="max-w-7xl mx-auto px-6 border-t border-white/10 mt-14 pt-8 text-center text-xs text-blue-100/60">
+                <p>&copy; 2026 Girassol Brasil Viagens e Turismo. Todos os direitos reservados. | CNPJ 17.215.361/0001-58 &bull; ABAV 0177-CE &bull; Cadastur: 17.215.361/0001-58</p>
               </div>
             </footer>
           </SiteContentProvider>

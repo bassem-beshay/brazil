@@ -2,7 +2,7 @@ from rest_framework import serializers
 from django.db.models import Avg
 from django.contrib.auth import get_user_model
 from .models import (
-    Category, Tour, TourImage, TourPackage, TourLandPrice, TourAirfare,
+    Category, Tour, TourImage, TourPackage, TourDepartureDate, TourLandPrice, TourAirfare,
     Hotel, HotelImage, Room, Vehicle, Review, Wishlist,
 )
 from apps.destinations.serializers import CitySerializer
@@ -23,6 +23,12 @@ class TourPackageSerializer(serializers.ModelSerializer):
     class Meta:
         model = TourPackage
         fields = ('id', 'title', 'start_date', 'end_date', 'price_per_person', 'available_spots', 'status')
+
+
+class TourDepartureDateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TourDepartureDate
+        fields = ('id', 'start_date', 'surcharge_percent', 'display_order')
 
 
 class TourLandPriceSerializer(serializers.ModelSerializer):
@@ -64,6 +70,7 @@ class TourSerializer(serializers.ModelSerializer):
     city_detail = CitySerializer(source='city', read_only=True)
     images = TourImageSerializer(many=True, read_only=True)
     packages = TourPackageSerializer(many=True, read_only=True)
+    departure_dates = serializers.SerializerMethodField()
     land_prices = TourLandPriceSerializer(many=True, read_only=True)
     airfares = TourAirfareSerializer(many=True, read_only=True)
     average_rating = serializers.SerializerMethodField()
@@ -77,14 +84,22 @@ class TourSerializer(serializers.ModelSerializer):
             'max_group_size', 'inclusions', 'exclusions', 'itinerary', 
             'base_price', 'includes_flight', 'departure_city', 'departure_airport',
             'return_city', 'return_airport', 'is_multi_destination', 'is_vip',
-            'highlights', 'payment_notes', 'conditions', 'map_embed_url',
-            'featured', 'is_active', 'images', 'packages', 'land_prices', 'airfares',
+            'highlights', 'payment_notes', 'conditions', 'departure_schedule_title',
+            'departure_schedule_subtitle', 'outside_schedule_fee_usd', 'map_embed_url',
+            'featured', 'is_active', 'images', 'packages', 'departure_dates',
+            'land_prices', 'airfares',
             'average_rating', 'reviews', 'seo_title', 'seo_description'
         )
 
     def get_average_rating(self, obj):
         result = obj.reviews.filter(approved=True).aggregate(Avg('rating'))
         return result['rating__avg'] or 5.0
+
+    def get_departure_dates(self, obj):
+        queryset = obj.departure_dates.filter(is_active=True).order_by(
+            'start_date', 'display_order', 'pk'
+        )
+        return TourDepartureDateSerializer(queryset, many=True).data
 
 class TourListSerializer(serializers.ModelSerializer):
     category_name = serializers.CharField(source='category.name', read_only=True)

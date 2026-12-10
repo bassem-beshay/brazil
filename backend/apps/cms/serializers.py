@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Author, Blog, FAQ, Banner, Partner, Settings, Page, Menu
+from .models import Author, Blog, ContactInquiry, FAQ, Banner, Partner, Settings, Page, Menu
 from .site_content import blog_gallery, image_name
 
 class AuthorSerializer(serializers.ModelSerializer):
@@ -153,3 +153,19 @@ class MenuSerializer(serializers.ModelSerializer):
         # Nested navigation tree
         children_queryset = obj.children.all().order_by('order')
         return MenuSerializer(children_queryset, many=True).data
+
+
+class ContactInquirySerializer(serializers.ModelSerializer):
+    recaptcha_token = serializers.CharField(write_only=True, max_length=4096)
+
+    class Meta:
+        model = ContactInquiry
+        fields = ('name', 'email', 'message', 'recaptcha_token')
+        extra_kwargs = {
+            'name': {'min_length': 2, 'max_length': 150},
+            'message': {'min_length': 10, 'max_length': 5000},
+        }
+
+    def create(self, validated_data):
+        validated_data.pop('recaptcha_token', None)
+        return ContactInquiry.objects.create(**validated_data)

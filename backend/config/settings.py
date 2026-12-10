@@ -272,3 +272,8 @@ JAZZMIN_UI_CHANGES = {
 STRIPE_PUBLIC_KEY = os.getenv('STRIPE_PUBLIC_KEY', 'pk_test_mock_luxury_travel_girasol')
 STRIPE_SECRET_KEY = os.getenv('STRIPE_SECRET_KEY', 'sk_test_mock_luxury_travel_girasol')
 STRIPE_WEBHOOK_SECRET = os.getenv('STRIPE_WEBHOOK_SECRET', 'whsec_mock_luxury_travel_girasol')
+
+# Google reCAPTCHA v2 protects the public contact form. The site key is public;
+# the secret key must exist only in the backend environment.
+RECAPTCHA_SITE_KEY = os.getenv('RECAPTCHA_SITE_KEY', '')
+RECAPTCHA_SECRET_KEY = os.getenv('RECAPTCHA_SECRET_KEY', '')

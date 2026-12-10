@@ -136,6 +136,28 @@ class Office(BaseModel):
         return f'{self.city}, {self.country}'
 
 
+class ContactInquiry(BaseModel):
+    STATUS_CHOICES = (
+        ('new', 'New'),
+        ('read', 'Read'),
+        ('replied', 'Replied'),
+        ('spam', 'Spam'),
+    )
+
+    name = models.CharField(max_length=150)
+    email = models.EmailField()
+    message = models.TextField()
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='new')
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    user_agent = models.CharField(max_length=500, blank=True, default='')
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.name} - {self.email}'
+
+
 class TeamMember(BaseModel):
     name = models.CharField(max_length=150)
     role = models.CharField(max_length=150, blank=True, default='')

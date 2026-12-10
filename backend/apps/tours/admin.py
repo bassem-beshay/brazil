@@ -1,6 +1,6 @@
 from django.contrib import admin
 from .models import (
-    Category, Tour, TourImage, TourPackage, TourLandPrice, TourAirfare,
+    Category, Tour, TourImage, TourPackage, TourDepartureDate, TourLandPrice, TourAirfare,
     Hotel, HotelImage, Room, Vehicle, Review, Wishlist,
 )
 
@@ -11,6 +11,13 @@ class TourImageInline(admin.TabularInline):
 class TourPackageInline(admin.TabularInline):
     model = TourPackage
     extra = 1
+
+
+class TourDepartureDateInline(admin.TabularInline):
+    model = TourDepartureDate
+    extra = 1
+    fields = ('start_date', 'surcharge_percent', 'is_active', 'display_order')
+    ordering = ('start_date', 'display_order')
 
 
 class TourLandPriceInline(admin.StackedInline):
@@ -39,12 +46,25 @@ class TourAdmin(admin.ModelAdmin):
     )
     search_fields = ('name', 'description')
     prepopulated_fields = {'slug': ('name',)}
-    inlines = [TourImageInline, TourPackageInline, TourLandPriceInline, TourAirfareInline]
+    inlines = [
+        TourImageInline,
+        TourPackageInline,
+        TourDepartureDateInline,
+        TourLandPriceInline,
+        TourAirfareInline,
+    ]
 
 @admin.register(TourPackage)
 class TourPackageAdmin(admin.ModelAdmin):
     list_display = ('title', 'tour', 'start_date', 'end_date', 'price_per_person', 'available_spots', 'status')
     list_filter = ('status', 'start_date', 'tour')
+
+
+@admin.register(TourDepartureDate)
+class TourDepartureDateAdmin(admin.ModelAdmin):
+    list_display = ('tour', 'start_date', 'surcharge_percent', 'is_active', 'display_order')
+    list_filter = ('is_active', 'start_date', 'tour')
+    search_fields = ('tour__name',)
 
 class HotelImageInline(admin.TabularInline):
     model = HotelImage

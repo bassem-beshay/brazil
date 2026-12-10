@@ -7,7 +7,14 @@ from django.test import SimpleTestCase, TestCase
 from apps.cms.site_content import build_site_content
 from apps.destinations.models import City, Country
 
-from .models import Category, Tour, TourAirfare, TourLandPrice, TourPackage
+from .models import (
+    Category,
+    Tour,
+    TourAirfare,
+    TourDepartureDate,
+    TourLandPrice,
+    TourPackage,
+)
 from .serializers import TourSerializer
 
 
@@ -32,6 +39,9 @@ class TourGroupAndPricingTests(TestCase):
             highlights=['Cruzeiro no Nilo'],
             payment_notes=['Pagamento por link em USD.'],
             conditions=['Valores sujeitos à confirmação.'],
+            departure_schedule_title='Datas de Início no Egito — Temporada 2027',
+            departure_schedule_subtitle='Início da viagem no Egito aos domingos.',
+            outside_schedule_fee_usd='178.00',
         )
         TourPackage.objects.create(
             tour=self.tour,
@@ -55,6 +65,11 @@ class TourGroupAndPricingTests(TestCase):
             standard_total_usd='2594.00',
             discount_total_usd='2485.00',
         )
+        TourDepartureDate.objects.create(
+            tour=self.tour,
+            start_date=date(2027, 4, 4),
+            surcharge_percent='15.00',
+        )
         TourAirfare.objects.create(
             tour=self.tour,
             airline='Qatar Airways',
@@ -75,6 +90,9 @@ class TourGroupAndPricingTests(TestCase):
         self.assertEqual(tour['packages'][0]['title'], 'Saída anterior')
         self.assertEqual(tour['land_prices'][0]['discount_total_usd'], '2485.00')
         self.assertEqual(tour['airfares'][0]['airline_logo'], '/tour-assets/qatar.png')
+        self.assertEqual(tour['departure_dates'][0]['start_date'], '2027-04-04')
+        self.assertEqual(tour['departure_dates'][0]['surcharge_percent'], '15.00')
+        self.assertEqual(tour['outside_schedule_fee_usd'], '178.00')
 
     def test_detail_serializer_includes_group_and_price_fields(self):
         data = TourSerializer(self.tour).data
@@ -85,6 +103,8 @@ class TourGroupAndPricingTests(TestCase):
         self.assertEqual(data['return_airport'], 'Aeroporto Internacional do Cairo')
         self.assertEqual(len(data['land_prices']), 1)
         self.assertEqual(len(data['airfares']), 1)
+        self.assertEqual(data['departure_dates'][0]['start_date'], '2027-04-04')
+        self.assertEqual(data['outside_schedule_fee_usd'], '178.00')
 
 
 class TourReviewPartsThreeToFiveManifestTests(SimpleTestCase):

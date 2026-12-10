@@ -4,6 +4,7 @@ from .models import (
     Author,
     Banner,
     Blog,
+    ContactInquiry,
     FAQ,
     Menu,
     Office,
@@ -64,6 +65,17 @@ class PageAdmin(admin.ModelAdmin):
 class OfficeAdmin(admin.ModelAdmin):
     list_display = ('city', 'country', 'phone', 'email', 'is_headquarters', 'is_active', 'order')
     list_filter = ('country', 'is_headquarters', 'is_active')
+
+
+@admin.register(ContactInquiry)
+class ContactInquiryAdmin(admin.ModelAdmin):
+    list_display = ('name', 'email', 'status', 'created_at')
+    list_filter = ('status', 'created_at')
+    search_fields = ('name', 'email', 'message')
+    readonly_fields = (
+        'name', 'email', 'message', 'ip_address', 'user_agent',
+        'created_at', 'updated_at',
+    )
 
 
 @admin.register(TeamMember)

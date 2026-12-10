@@ -3,7 +3,8 @@ from rest_framework.routers import DefaultRouter
 
 from .views import (
     AuthorViewSet, BlogViewSet, FAQViewSet, BannerViewSet,
-    PartnerViewSet, SettingsViewSet, PageViewSet, MenuViewSet, SiteContentView
+    ContactInquiryView, PartnerViewSet, SettingsViewSet, PageViewSet,
+    MenuViewSet, SiteContentView,
 )
 
 router = DefaultRouter()
@@ -19,5 +20,6 @@ router.register(r'menus', MenuViewSet, basename='menu')
 urlpatterns = [
     path('site-content', SiteContentView.as_view(), name='site-content-no-slash'),
     path('site-content/', SiteContentView.as_view(), name='site-content'),
+    path('contact-inquiries/', ContactInquiryView.as_view(), name='contact-inquiries'),
     path('', include(router.urls)),
 ]

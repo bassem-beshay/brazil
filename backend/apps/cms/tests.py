@@ -1,7 +1,8 @@
 import json
 from types import SimpleNamespace
+from unittest import mock
 
-from django.test import SimpleTestCase, TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.utils import timezone
 from rest_framework import serializers
 from rest_framework.test import APIClient
@@ -17,7 +18,7 @@ from apps.core.management.commands.import_site_data import clean_blog_content
 from apps.core.management.commands.import_site_data import DEFAULT_SOURCE
 from apps.core.management.commands.apply_blog_word_directives import DELETE_SLUGS, PHOTO_SLUGS
 
-from .models import Author, Blog, FAQ
+from .models import Author, Blog, ContactInquiry, FAQ, Office
 from .serializers import BlogSerializer
 from .site_content import blog_gallery, build_site_content, image_name
 
@@ -201,3 +202,47 @@ class FAQReviewDataTests(TestCase):
             {faq.source_category for faq in faqs},
             {'reservas', 'pagamentos', 'cancelamentos', 'pacotes'},
         )
+
+
+class ContactReviewTests(TestCase):
+    def test_review_replaces_offices_with_five_operational_bases(self):
+        offices = list(Office.objects.order_by('order'))
+        self.assertEqual(len(offices), 5)
+        self.assertEqual(offices[0].city, 'Sede Brasil (Fortaleza - CE)')
+        self.assertIn('+55 85 9904-7787', offices[0].whatsapp)
+        self.assertEqual(offices[-1].city, 'Base Sharm El Sheikh')
+
+    @override_settings(RECAPTCHA_SITE_KEY='public-key', RECAPTCHA_SECRET_KEY='secret-key')
+    @mock.patch('apps.cms.views.ContactInquiryView._verify_recaptcha', return_value=True)
+    def test_contact_endpoint_validates_and_stores_inquiry(self, verify_recaptcha):
+        response = self.client.post(
+            '/api/cms/contact-inquiries/',
+            data={
+                'name': 'Cliente Teste',
+                'email': 'cliente@example.com',
+                'message': 'Quero falar sobre uma viagem ao Egito.',
+                'recaptcha_token': 'verified-token',
+            },
+            content_type='application/json',
+        )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(ContactInquiry.objects.count(), 1)
+        self.assertEqual(ContactInquiry.objects.get().email, 'cliente@example.com')
+        verify_recaptcha.assert_called_once()
+
+    @override_settings(RECAPTCHA_SITE_KEY='', RECAPTCHA_SECRET_KEY='')
+    def test_contact_endpoint_reports_missing_recaptcha_configuration(self):
+        response = self.client.post(
+            '/api/cms/contact-inquiries/',
+            data={
+                'name': 'Cliente Teste',
+                'email': 'cliente@example.com',
+                'message': 'Quero falar sobre uma viagem ao Egito.',
+                'recaptcha_token': 'token',
+            },
+            content_type='application/json',
+        )
+
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(ContactInquiry.objects.count(), 0)

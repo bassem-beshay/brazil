@@ -2,10 +2,10 @@
 
 import React, { use, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import {
-  ArrowLeft, Calendar, Check, CircleDollarSign, Clock3, CreditCard, Heart,
-  MapPin, MessageCircle, Navigation, Plane, PlaneLanding, PlaneTakeoff, Sparkles, Star, X,
+  ArrowLeft, BadgePercent, Calendar, Check, CircleDollarSign, Clock3, CreditCard,
+  Heart, Info, LockKeyhole, MapPin, MessageCircle, Navigation, Plane,
+  PlaneLanding, PlaneTakeoff, Sparkles, Star, X,
 } from 'lucide-react';
 import type { TourPackage } from '@/lib/mockData';
 import { useSiteContent } from '@/context/SiteContentContext';
@@ -43,10 +43,14 @@ function formatTravelPoint(city?: string, airport?: string) {
   return city || airport || 'local a confirmar';
 }
 
+function firstWhatsappNumber(value?: string) {
+  const match = value?.match(/\+?\d[\d\s()-]{7,}/)?.[0] || '';
+  return match.replace(/\D/g, '');
+}
+
 export default function TourDetailPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { MOCK_TOURS } = useSiteContent();
+  const { MOCK_TOURS, MOCK_OFFICES } = useSiteContent();
   const resolvedParams = use(params);
-  const router = useRouter();
   const tour = MOCK_TOURS.find((item) => item.slug === resolvedParams.slug);
   const [wishlisted, setWishlisted] = useState(false);
   const [showMap, setShowMap] = useState(false);
@@ -70,19 +74,6 @@ export default function TourDetailPage({ params }: { params: Promise<{ slug: str
     );
   }
 
-  const selectPackage = (pkg: NonNullable<TourPackage['packages']>[number]) => {
-    localStorage.setItem('checkout_package', JSON.stringify({
-      tour_id: tour.id,
-      tour_name: tour.name,
-      package_id: pkg.id,
-      package_title: pkg.title,
-      start_date: pkg.start_date,
-      end_date: pkg.end_date,
-      price: pkg.price_per_person,
-    }));
-    router.push('/booking/checkout');
-  };
-
   const highlights = tour.highlights?.length
     ? tour.highlights
     : (tour.itinerary || []).slice(0, 5).map((day) => day.title);
@@ -99,6 +90,18 @@ export default function TourDetailPage({ params }: { params: Promise<{ slug: str
     'A ordem das visitas pode ser ajustada por razões técnicas ou operacionais, preservando os serviços incluídos.',
   ];
   const mapSource = tour.map_embed_url || `https://www.google.com/maps?q=${encodeURIComponent(`${tour.city_name}, ${tour.country}`)}&output=embed`;
+  const brazilOffice = MOCK_OFFICES.find((office) => office.country.toLowerCase().includes('brasil'));
+  const whatsappNumber = firstWhatsappNumber(brazilOffice?.whatsapp || brazilOffice?.phone) || '5585999948137';
+  const whatsappHref = (message: string) => `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+  const departureGroups = (tour.departure_dates || []).reduce<Record<string, NonNullable<TourPackage['departure_dates']>>>(
+    (groups, departure) => {
+      const monthKey = departure.start_date.slice(0, 7);
+      groups[monthKey] = [...(groups[monthKey] || []), departure];
+      return groups;
+    },
+    {},
+  );
+  const departureMonths = Object.entries(departureGroups).sort(([left], [right]) => left.localeCompare(right));
 
   return (
     <div className="bg-[#F8F9FA] min-h-screen pb-24">
@@ -182,8 +185,8 @@ export default function TourDetailPage({ params }: { params: Promise<{ slug: str
                 {tour.itinerary.map((day) => (
                   <div key={day.day} className="relative">
                     <div className="absolute -left-12 top-0.5 w-8 h-8 rounded-full bg-[#0B4EA2] text-white flex items-center justify-center font-bold text-xs shadow">{day.day}</div>
-                    <h3 className="font-bold text-base sm:text-lg text-[#263238] mb-2">Dia {day.day}: {day.title}</h3>
-                    <p className="text-xs sm:text-sm text-[#546E7A] leading-relaxed mb-3">{day.description}</p>
+                    <h3 className="font-bold text-base sm:text-lg text-[#263238] mb-2">{day.title}</h3>
+                    <p className="text-xs sm:text-sm text-[#546E7A] leading-relaxed mb-3 text-left">{day.description}</p>
                     {day.meals && <span className="text-[11px] font-semibold text-[#0B4EA2] bg-[#0B4EA2]/10 px-3 py-1 rounded-lg inline-block">Refeições: {day.meals}</span>}
                   </div>
                 ))}
@@ -207,56 +210,70 @@ export default function TourDetailPage({ params }: { params: Promise<{ slug: str
           </section>
 
           <section id="valores" className="scroll-mt-40 bg-white rounded-3xl p-6 sm:p-10 shadow-premium border border-gray-100">
-            <span className="text-[#F59E0B] font-bold text-[11px] uppercase tracking-widest">Pagamento em condições flexíveis</span>
-            <h2 className="text-2xl font-bold text-[#263238] mt-2">Investimento por Pessoa</h2>
-            <p className="text-xs text-[#546E7A] mt-2">Parte terrestre. Valores em dólares americanos (USD).</p>
+            <span className="text-[#F59E0B] font-bold text-[11px] uppercase tracking-widest">Preços e formas de pagamento</span>
+            <h2 className="text-2xl font-bold text-[#263238] mt-2">Escolha a Melhor Forma de Pagar</h2>
+            <p className="text-xs text-[#546E7A] mt-2 max-w-3xl leading-relaxed">
+              Flexibilidade, segurança e transparência para a sua viagem. Valores por pessoa em USD,
+              convertidos em real R$ conforme o câmbio do dia (quarto duplo ou single).
+            </p>
 
             {tour.land_prices?.length ? (
-              <>
-                <div className="hidden md:block overflow-x-auto mt-7 rounded-2xl border border-gray-200">
-                  <table className="w-full min-w-[720px] text-left">
-                    <thead className="bg-[#F59E0B] text-[#263238] text-xs">
-                      <tr><th className="p-4">Por pessoa em</th><th className="p-4">Parcelado normal (Entrada + Cartão)</th><th className="p-4">Parcelado com desconto (Link em USD)</th></tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-100">
-                      {tour.land_prices.map((price) => (
-                        <tr key={price.id} className="align-top text-xs text-[#546E7A]">
-                          <th className="p-4 text-[#263238]">{price.room_type_label}</th>
-                          <td className="p-4 leading-relaxed">
-                            {price.consultation_only ? <strong>Consulte-nos</strong> : <><strong className="text-[#263238]">Total: {formatUsd(price.standard_total_usd)}</strong><br />Entrada: {formatUsd(price.standard_entry_usd)} via PIX<br />Saldo: {formatUsd(price.standard_balance_usd)} em {price.standard_installments}x de {formatUsd(price.standard_installment_usd)}</>}
-                          </td>
-                          <td className="p-4 leading-relaxed">
-                            {price.consultation_only ? <strong>Consulte-nos</strong> : <><strong className="text-emerald-700">Total com desconto: {formatUsd(price.discount_total_usd)}</strong><br />{price.discount_installments} parcelas de {formatUsd(price.discount_installment_usd)} por links seguros em USD</>}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-                <div className="md:hidden space-y-4 mt-7">
-                  {tour.land_prices.map((price) => (
-                    <article key={price.id} className="rounded-2xl border border-gray-200 overflow-hidden">
-                      <h3 className="bg-[#F59E0B] text-[#263238] font-bold px-4 py-3">{price.room_type_label}</h3>
-                      <div className="p-4 text-xs text-[#546E7A] space-y-4">
-                        {price.consultation_only ? <strong>Consulte-nos a respeito.</strong> : <>
-                          <div><strong className="block text-[#263238] mb-1">Entrada + cartão</strong>Total: {formatUsd(price.standard_total_usd)}<br />Entrada: {formatUsd(price.standard_entry_usd)} via PIX<br />Saldo em {price.standard_installments}x de {formatUsd(price.standard_installment_usd)}</div>
-                          <div className="bg-emerald-50 rounded-xl p-3"><strong className="block text-emerald-700 mb-1">Com desconto</strong>Total: {formatUsd(price.discount_total_usd)}<br />{price.discount_installments}x de {formatUsd(price.discount_installment_usd)} via links em USD</div>
-                        </>}
+              <div className="space-y-6 mt-7">
+                {tour.land_prices.map((price) => (
+                  <article key={price.id} className="rounded-3xl border border-gray-200 overflow-hidden">
+                    <h3 className="bg-[#0B4EA2] px-5 py-4 text-sm font-bold text-white uppercase tracking-wide">
+                      {price.room_type_label}
+                    </h3>
+                    {price.consultation_only ? (
+                      <div className="p-5 text-sm text-[#546E7A]">Consulte nossa equipe pelo WhatsApp.</div>
+                    ) : (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-0">
+                        <div className="p-5 sm:p-6 bg-blue-50 border-b md:border-b-0 md:border-r border-blue-100">
+                          <h4 className="font-bold text-[#0B4EA2] flex items-center gap-2">
+                            <CreditCard className="w-5 h-5" /> MODO 1: Entrada no PIX + Cartão
+                          </h4>
+                          <div className="mt-4 text-sm leading-7 text-[#455A64]">
+                            <strong className="block text-[#263238]">Total: {formatUsd(price.standard_total_usd)}</strong>
+                            Entrada: {formatUsd(price.standard_entry_usd)} via PIX<br />
+                            Saldo: {formatUsd(price.standard_balance_usd)} parcelado em até {price.standard_installments}x sem juros,
+                            conforme as condições vigentes e o câmbio do dia.
+                          </div>
+                        </div>
+                        <div className="p-5 sm:p-6 bg-amber-50">
+                          <h4 className="font-bold text-[#263238] flex items-center gap-2">
+                            <LockKeyhole className="w-5 h-5 text-[#F59E0B]" /> MODO 2: Link Seguro + Desconto
+                          </h4>
+                          <div className="mt-4 text-sm leading-7 text-[#455A64]">
+                            <strong className="block text-[#263238]">Pagamento único coordenado pelo WhatsApp</strong>
+                            Até {price.discount_installments}x sem juros no cartão:<br />
+                            <strong className="text-[#0B4EA2]">{price.discount_installments}x de {formatUsd(price.discount_installment_usd)}</strong><br />
+                            Sem entrada e conforme o câmbio do dia.
+                          </div>
+                        </div>
                       </div>
-                    </article>
-                  ))}
-                </div>
-              </>
+                    )}
+                  </article>
+                ))}
+              </div>
             ) : (
               <div className="rounded-2xl bg-blue-50 border border-blue-100 p-5 mt-7"><p className="text-xs text-[#546E7A]">Valor inicial por pessoa</p><p className="text-2xl font-bold text-[#0B4EA2] mt-1">{formatUsd(tour.base_price)}</p></div>
             )}
 
             {tour.payment_notes?.length ? (
               <div className="bg-amber-50 border border-amber-100 rounded-2xl p-5 mt-6">
-                <h3 className="font-bold text-sm text-[#263238] flex items-center gap-2"><CreditCard className="w-5 h-5 text-[#F59E0B]" /> Notas de pagamento</h3>
-                <ul className="space-y-2 mt-3">{tour.payment_notes.map((note, index) => <li key={index} className="text-xs text-[#546E7A] flex gap-2"><span className="text-[#F59E0B]">•</span>{note}</li>)}</ul>
+                <h3 className="font-bold text-sm text-[#263238] flex items-center gap-2"><Info className="w-5 h-5 text-[#F59E0B]" /> Notas Importantes</h3>
+                <ul className="space-y-3 mt-3">{tour.payment_notes.map((note, index) => <li key={index} className="text-xs text-[#546E7A] flex gap-2"><BadgePercent className="w-4 h-4 text-[#F59E0B] shrink-0 mt-0.5" /><span>{note}</span></li>)}</ul>
               </div>
             ) : null}
+
+            <a
+              href={whatsappHref(`Olá! Quero confirmar preços e formas de pagamento para o roteiro: ${tour.name}.`)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-5 py-3 text-xs font-bold text-white shadow transition-colors hover:bg-emerald-600"
+            >
+              <MessageCircle className="w-4 h-4" /> Solicitar condições pelo WhatsApp
+            </a>
 
             {tour.airfares?.length ? (
               <div className="mt-10">
@@ -277,13 +294,53 @@ export default function TourDetailPage({ params }: { params: Promise<{ slug: str
                   ))}
                 </div>
               </div>
+            ) : !tour.includes_flight ? (
+              <div className="mt-10 rounded-2xl border border-blue-100 bg-blue-50 p-5">
+                <h3 className="text-xl font-bold text-[#263238] flex items-center gap-2"><Plane className="w-5 h-5 text-[#0B4EA2]" /> Parte 2: Valor da Passagem Aérea</h3>
+                <p className="mt-3 text-sm leading-relaxed text-[#546E7A]">Ida e volta. Consulte-nos a respeito para verificar disponibilidade e tarifas em tempo real.</p>
+              </div>
             ) : null}
           </section>
 
           <section id="partidas" className="scroll-mt-40 bg-white rounded-3xl p-8 sm:p-10 shadow-premium border border-gray-100">
-            <h2 className="text-2xl font-bold text-[#263238] flex items-center gap-2"><Clock3 className="w-6 h-6 text-[#0B4EA2]" /> Próximas Partidas</h2>
+            <h2 className="text-2xl font-bold text-[#263238] flex items-center gap-2">
+              <Clock3 className="w-6 h-6 text-[#0B4EA2]" />
+              {departureMonths.length ? (tour.departure_schedule_title || 'Datas de Início no Egito') : 'Próximas Partidas'}
+            </h2>
+            {departureMonths.length ? (
+              <>
+                {tour.departure_schedule_subtitle && <p className="text-sm text-[#546E7A] mt-3 leading-relaxed">{tour.departure_schedule_subtitle}</p>}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-7">
+                  {departureMonths.map(([monthKey, monthDepartures]) => (
+                    <article key={monthKey} className="rounded-2xl border border-blue-100 bg-gradient-to-br from-white to-blue-50 p-5">
+                      <h3 className="font-bold capitalize text-[#0B4EA2]">
+                        {new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${monthKey}-01T00:00:00Z`))}
+                      </h3>
+                      <div className="flex flex-wrap gap-2 mt-4">
+                        {monthDepartures.map((departure) => (
+                          <span key={departure.id} className={`rounded-full px-3 py-1.5 text-sm font-bold ${Number(departure.surcharge_percent) > 0 ? 'bg-[#F59E0B] text-[#263238]' : 'bg-[#0B4EA2] text-white'}`}>
+                            {departure.start_date.slice(8, 10)}
+                            {Number(departure.surcharge_percent) > 0 ? ' ★' : ''}
+                          </span>
+                        ))}
+                      </div>
+                    </article>
+                  ))}
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+                  <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-[#455A64]">
+                    <strong className="text-[#263238]">★ Temporada da Semana Santa:</strong> datas marcadas exigem o acréscimo indicado sobre o valor normal.
+                  </div>
+                  {tour.outside_schedule_fee_usd && (
+                    <div className="rounded-2xl border border-blue-200 bg-blue-50 p-4 text-sm text-[#455A64]">
+                      <strong className="text-[#263238]">Saídas fora da tabela:</strong> ajuste de {formatUsd(tour.outside_schedule_fee_usd)} por pessoa acima do valor citado.
+                    </div>
+                  )}
+                </div>
+              </>
+            ) : null}
             {departures.length ? (
-              <div className="grid gap-4 mt-6">
+              <div className="grid gap-4 mt-8">
                 {departures.map((pkg) => (
                   <article key={pkg.id} className="border border-gray-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
@@ -291,11 +348,21 @@ export default function TourDetailPage({ params }: { params: Promise<{ slug: str
                       <p className="text-xs text-[#546E7A] mt-1">{formatDate(pkg.start_date)} até {formatDate(pkg.end_date)} &bull; {pkg.available_spots} vagas</p>
                       {hasFlightRoute && <p className="text-[11px] text-gray-500 mt-2">Saída: {formatTravelPoint(tour.departure_city, tour.departure_airport)} &bull; Retorno: {formatTravelPoint(tour.return_city, tour.return_airport)}</p>}
                     </div>
-                    <div className="sm:text-right"><strong className="block text-[#0B4EA2]">{formatUsd(pkg.price_per_person)}</strong><button onClick={() => selectPackage(pkg)} className="bg-[#0B4EA2] text-white text-xs font-bold px-5 py-2.5 rounded-xl mt-2">Reservar esta data</button></div>
+                    <div className="sm:text-right">
+                      <strong className="block text-[#0B4EA2]">{formatUsd(pkg.price_per_person)}</strong>
+                      <a
+                        href={whatsappHref(`Olá! Quero reservar ${tour.name}, na saída ${formatDate(pkg.start_date)}.`)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 bg-[#25D366] text-white text-xs font-bold px-5 py-2.5 rounded-xl mt-2"
+                      >
+                        <MessageCircle className="w-4 h-4" /> Reservar pelo WhatsApp
+                      </a>
+                    </div>
                   </article>
                 ))}
               </div>
-            ) : <div className="bg-gray-50 rounded-2xl p-5 mt-6 text-sm text-[#546E7A]">As datas de saída e retorno serão publicadas assim que forem confirmadas. Consulte nossa equipe para definir a melhor data.</div>}
+            ) : !departureMonths.length ? <div className="bg-gray-50 rounded-2xl p-5 mt-6 text-sm text-[#546E7A]">As datas de saída e retorno serão publicadas assim que forem confirmadas. Consulte nossa equipe para definir a melhor data.</div> : null}
           </section>
 
           <section id="condicoes" className="scroll-mt-40 bg-white rounded-3xl p-8 sm:p-10 shadow-premium border border-gray-100">
@@ -332,8 +399,8 @@ export default function TourDetailPage({ params }: { params: Promise<{ slug: str
               {nextDeparture && <p className="flex items-center gap-2"><Calendar className="w-4 h-4 text-[#0B4EA2]" /> Próxima saída: {formatDate(nextDeparture.start_date)}</p>}
             </div>
             <div className="border-t border-gray-100 pt-5 space-y-3">
-              <Link href="/contact#orcamento" className="w-full bg-[#0B4EA2] hover:bg-[#073B7A] text-white text-xs font-bold py-3.5 rounded-xl block text-center shadow transition-all">Personalizar Meu Roteiro</Link>
-              <a href="https://wa.me/5585999948137" target="_blank" rel="noopener noreferrer" className="w-full bg-[#25D366] hover:bg-emerald-600 text-white text-xs font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 shadow transition-all"><MessageCircle className="w-4 h-4" /> Dúvidas no WhatsApp</a>
+              <a href={whatsappHref(`Olá! Quero personalizar o roteiro: ${tour.name}.`)} target="_blank" rel="noopener noreferrer" className="w-full bg-[#0B4EA2] hover:bg-[#073B7A] text-white text-xs font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 text-center shadow transition-all"><MessageCircle className="w-4 h-4" /> Personalizar pelo WhatsApp</a>
+              <a href={whatsappHref(`Olá! Tenho uma dúvida sobre o roteiro: ${tour.name}.`)} target="_blank" rel="noopener noreferrer" className="w-full bg-[#25D366] hover:bg-emerald-600 text-white text-xs font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 shadow transition-all"><MessageCircle className="w-4 h-4" /> Dúvidas no WhatsApp</a>
             </div>
           </div>
         </aside>

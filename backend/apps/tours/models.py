@@ -74,6 +74,15 @@ class Tour(BaseModel):
     highlights = models.JSONField(default=list, blank=True)
     payment_notes = models.JSONField(default=list, blank=True)
     conditions = models.JSONField(default=list, blank=True)
+    departure_schedule_title = models.CharField(max_length=200, blank=True, default='')
+    departure_schedule_subtitle = models.CharField(max_length=300, blank=True, default='')
+    outside_schedule_fee_usd = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        help_text='Additional amount per person for departures outside the published dates.',
+    )
     map_embed_url = models.URLField(max_length=500, blank=True, default='')
     featured = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
@@ -113,6 +122,31 @@ class TourPackage(BaseModel):
 
     def __str__(self):
         return f"{self.title} ({self.start_date} to {self.end_date})"
+
+
+class TourDepartureDate(models.Model):
+    tour = models.ForeignKey(Tour, on_delete=models.CASCADE, related_name='departure_dates')
+    start_date = models.DateField()
+    surcharge_percent = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        default=0,
+        help_text='Optional seasonal surcharge percentage, for example 15 for Semana Santa.',
+    )
+    is_active = models.BooleanField(default=True)
+    display_order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['start_date', 'display_order', 'pk']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['tour', 'start_date'],
+                name='unique_tour_departure_start_date',
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.tour.name} - {self.start_date:%Y-%m-%d}"
 
 
 class TourLandPrice(models.Model):

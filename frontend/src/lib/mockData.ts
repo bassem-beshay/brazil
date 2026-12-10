@@ -53,6 +53,9 @@ export interface TourPackage {
   is_vip?: boolean;
   payment_notes?: string[];
   conditions?: string[];
+  departure_schedule_title?: string;
+  departure_schedule_subtitle?: string;
+  outside_schedule_fee_usd?: string | null;
   map_embed_url?: string;
   packages?: {
     id: string;
@@ -62,6 +65,11 @@ export interface TourPackage {
     price_per_person: string;
     available_spots: number;
     status: string;
+  }[];
+  departure_dates?: {
+    id: string;
+    start_date: string;
+    surcharge_percent: string;
   }[];
   land_prices?: {
     id: string;

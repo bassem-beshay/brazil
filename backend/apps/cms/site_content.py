@@ -80,7 +80,7 @@ def build_site_content() -> dict:
     tour_queryset = (
         Tour.objects.filter(is_active=True)
         .select_related('city__country', 'category')
-        .prefetch_related('images', 'packages', 'land_prices', 'airfares')
+        .prefetch_related('images', 'packages', 'departure_dates', 'land_prices', 'airfares')
         .order_by('display_order', 'name')
     )
     difficulty_labels = {'easy': 'Fácil', 'medium': 'Moderado', 'hard': 'Aventura'}
@@ -98,6 +98,15 @@ def build_site_content() -> dict:
                 'status': package.status,
             }
             for package in sorted(item.packages.all(), key=lambda value: (value.start_date, value.pk))
+        ]
+        departure_dates = [
+            {
+                'id': str(departure.pk),
+                'start_date': departure.start_date.isoformat(),
+                'surcharge_percent': f'{departure.surcharge_percent:.2f}',
+            }
+            for departure in item.departure_dates.all()
+            if departure.is_active
         ]
         land_prices = [
             {
@@ -160,8 +169,15 @@ def build_site_content() -> dict:
             'is_vip': item.is_vip,
             'payment_notes': item.payment_notes,
             'conditions': item.conditions,
+            'departure_schedule_title': item.departure_schedule_title,
+            'departure_schedule_subtitle': item.departure_schedule_subtitle,
+            'outside_schedule_fee_usd': (
+                f'{item.outside_schedule_fee_usd:.2f}'
+                if item.outside_schedule_fee_usd is not None else None
+            ),
             'map_embed_url': item.map_embed_url,
             'packages': packages,
+            'departure_dates': departure_dates,
             'land_prices': land_prices,
             'airfares': airfares,
         })
